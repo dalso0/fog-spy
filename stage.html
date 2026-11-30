@@ -1348,6 +1348,11 @@ function draw(){ if(radio) radio.r=null;
   { let f; if(lift) f=lift.ph==='down'?'glide':'jump'; else if(P.charging) f=(P.charge<1&&Math.floor(tNow*5)%2)?'idle':'breath'; else if(!P.ground) f=P.glide?'glide':(P.vy<0?'jump':'fall'); else if(Math.abs(P.vx)>8) f='run'+(Math.floor(P.runT*11)%4); else f=Math.floor(tNow*1.6)%2?'idle2':'idle';
     const sink=!warp?0:warp.ph==='in'?Math.min(1,warp.t/.5)*26:warp.ph==='out'?(1-Math.min(1,warp.t/.45))*26:26;
     if(!med&&sink<26&&!(P.inv>0&&Math.floor(tNow*16)%2)) spr((P.coat?A.BEARR:lookArt())[warp?'idle':f],P.x-8-cx,P.y-3-cy+Math.round(sink),!(P.grey>0),P.face<0);
+    // 축구 유니폼(ball)을 입으면 공이 발 앞에서 통통 튀며 따라온다(서 있으면 튀기고, 달리면 앞에서 굴러감)
+    if(!med&&!warp&&!lift&&!P.coat&&(LOOKP||(LOOKP=lookPal())).ball){ const tx=P.x+6+P.face*13-4, gy=P.y+P.h-8, run=P.ground&&Math.abs(P.vx)>8;
+      const ty=gy-(P.ground?Math.abs(Math.sin((run?P.runT*11:tNow*4)*1.57))*(run?2:6):0);
+      if(KB.x==null||Math.abs(KB.x-tx)>80){ KB.x=tx; KB.y=ty; } KB.x+=(tx-KB.x)*.35; KB.y+=(ty-KB.y)*(P.ground?.6:.25);
+      spr(A.DECO.ball,KB.x-cx,KB.y-cy,!(P.grey>0),Math.floor(KB.x/3)%2===0); }
     if(warp) pipes();
     const px=Math.round(P.x+6-cx), py=Math.round(P.y-cy);
     if(P.shield&&!warp) for(let i=0;i<8;i++){ const a=i/8*6.283+tNow*2.5; bx.fillStyle=i%2?'#69b4e6':'#ffffff'; bx.fillRect(Math.round(px+Math.cos(a)*12),Math.round(py+10+Math.sin(a)*15),1,1); }
@@ -1611,7 +1616,7 @@ const SHOP=[
   {id:'h_navy',k:'hat',n:'남색 모자',p:40,pal:{u:'#4a5a8a',U:'#2f3a5e',H:'#c9993f'}},{id:'h_white',k:'hat',n:'흰 모자',p:40,pal:{u:'#fff8e8',U:'#d6c198',H:'#1f1b18'}},
   {id:'l_red',k:'lens',n:'주홍 선글라스',p:50,pal:{v:'#c43d1c'}},{id:'l_blue',k:'lens',n:'파란 선글라스',p:50,pal:{v:'#2f6fb0'}},
   {id:'c_navy',k:'coat',n:'남색 코트',p:60,pal:{t:'#4a5a8a',T:'#2f3a5e'}},{id:'c_ink',k:'coat',n:'먹색 코트',p:60,pal:{t:'#5a524c',T:'#3a3430'}},
-  {id:'c_green',k:'coat',n:'초록 코트',p:80,pal:{t:'#6fae5c',T:'#3f7d45'}},{id:'c_kit',k:'coat',n:'축구 유니폼',p:200,pal:{t:'#3f86c2',T:'#2a5f8f',c:'#ffffff',o:'#ffffff'}}];
+  {id:'c_green',k:'coat',n:'초록 코트',p:80,pal:{t:'#6fae5c',T:'#3f7d45'}},{id:'c_kit',k:'coat',n:'축구 유니폼',p:200,pal:{kit:'stripe',ball:1,t:'#2f6fb0',T:'#24548a',j:'#ffffff',J:'#d6dbe0',c:'#ffffff',z:'#1f2f52',Z:'#16223c',i:'#2f6fb0',I:'#24548a'}}];
 const SLOT={coat:'코트',hat:'모자',lens:'선글라스'}, OB_BONUS=3, OB_DAYS=new Set(DAYS.filter(d=>d.date&&!d.train).map(d=>d.date)), SHOP_OPEN=Date.parse('2026-11-30T15:00:00+09:00');
 const shopOpen=()=>teacher()||Date.now()>=SHOP_OPEN;
 const ownIds=sv=>Array.isArray(sv.own)?[...new Set(sv.own.filter(id=>SHOP.some(x=>x.id===id)))]:[];
@@ -1628,10 +1633,10 @@ function buy(id){ const sv=loadSave(), it=SHOP.find(x=>x.id===id);
   sv.own=ownIds(sv).concat(id); putSave(sv); return true; }
 function lookPal(sv){ sv=sv||loadSave(); const L=sv.look||{}, o={};
   for(const k in SLOT){ const it=SHOP.find(x=>x.id===L[k]&&x.k===k); if(it&&owns(sv,it.id)) Object.assign(o,it.pal); } return o; }
-let LOOK=null, ROOM=null;
+let LOOK=null, ROOM=null, LOOKP=null; const KB={x:null,y:0};
 const lookArt=()=>LOOK||(LOOK=A.bearLook(lookPal()));
 const roomOn=id=>{ if(!ROOM){ const sv=loadSave(); ROOM=(Array.isArray(sv.deco)?sv.deco:[]).filter(x=>owns(sv,x)); } return ROOM.includes(id); };
-function lookChanged(){ LOOK=null; ROOM=null; window.SITB=null; }
+function lookChanged(){ LOOK=null; LOOKP=null; ROOM=null; window.SITB=null; }
 // 그림 미리보기: 늘곰은 그 물건을 입혀 본 모습, 공간 물건은 그 물건
 function itemPic(cv,it,sv){ const c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
   if(it.k==='room'){ cv.width=36; cv.height=28; const s=it.id==='s_plant'?A.DECO.plant:it.id==='s_ball'?A.DECO.ball:it.id==='s_lamp'?A.DECO.lamp:null;

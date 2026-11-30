@@ -180,6 +180,14 @@ body.thin #bb,body.thin #bj{opacity:.45}
 .skyl li:nth-child(even){align-self:flex-end}
 .skyl li.wait{background:none;border:0;color:#1f1b18;align-self:stretch}
 @supports (display:contents){ .fb2,.fb2>div{display:contents} }   /* 한 칸일 때는 칸 틀을 없앤다. 그래야 아래 단추 줄이 카드 어디에서든 화면 아래에 붙는다 */
+/* 하늘 게시판 카드(한 칸): 글 칸 → 친구에게 건넬 말 → 단추. 폭을 좁혀 눈이 위에서 아래로만 움직이게 */
+.ov.flat .card.sk1{max-width:520px}
+.skw{position:relative} .skw textarea{padding-right:56px!important}
+.skn{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#5c5348;pointer-events:none}
+.skk{display:flex;flex-direction:column;gap:6px} .skk .row{gap:6px}
+.ov button.kw{flex:0 1 auto;font:700 13.5px/1.3 var(--f-body);border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);padding:8px 12px;min-height:36px;box-shadow:none;text-align:left}
+.ov button.kw[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.ov button.kw:active{transform:translateY(1px);box-shadow:none}
 /* 화면이 낮아 카드가 넘쳐도 아래 단추 줄(보내기, 닫기)은 늘 보이게 화면 아래에 붙여 둔다 */
 .ov.flat .card>.row:last-child,.ov.flat .fb2 .row{position:sticky;bottom:0;z-index:1;background:var(--panel);padding:6px 0 5px;margin:-6px 0 -5px}
 /* 가로로 눕힌 키 낮은 폰: 글 칸과 안내·단추를 두 칸으로 나눠 「보내기」까지 한 화면에 들어오게 하고, 도움전화 네 줄은 두 줄로 놓는다.
@@ -299,7 +307,7 @@ function bowl(v=.07){ if(!sound||!ac()) return; try{ const t0=AC.currentTime, f=
   for(const [m,a,d] of [[1,1,8],[1.004,.8,8],[2.76,.4,5],[5.4,.16,3],[8.9,.06,1.6]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=f*m;
     g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v*a,t0+.03); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(sfxOut()); o.start(t0); o.stop(t0+d+.05); } }catch(e){} }
 const SFX={
-  jump:()=>tone(330,.13,'square',.035,340), coin:()=>{ tone(1047,.06,'square',.03); tone(1568,.15,'square',.03,0,.06); },
+  jump:()=>tone(330,.13,'square',.035,340), coin:()=>{ const k=1+(Math.random()-.5)*.12; tone(1047*k,.06,'square',.03); tone(1568*k,.15,'square',.03,0,.06); },   // 같은 소리가 똑같이 반복되지 않게 음높이를 ±6% 흔든다
   bump:()=>tone(140,.07,'triangle',.09,-50), brk:()=>{ noise(.16,.08); tone(190,.1,'square',.03,-100); },
   stomp:()=>{ tone(300,.1,'square',.045,-200); }, item:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.09,'square',.035,0,i*.07)),
   hurt:()=>tone(320,.3,'sawtooth',.045,-220), die:()=>[392,330,262,196].forEach((f,i)=>tone(f,.12,'triangle',.06,0,i*.1)),
@@ -640,6 +648,7 @@ const K={l:false,r:false,j:false,b:false}; let jBuf=0, prevB=false;
 let bolt=null, boltNext=2.5;   // 날씨 「번개」: 지금 치는 번개와 다음 번개 시각
 let thinBtn=false, sayHold=0, P, cam, maxX, cp, tNow, playT, running=false, paused=false, bonus=false, bonusNote='', mood='sun';
 let cush=null, med=null;   // 명상 방석과 숨 고르기 진행
+let coinAt=-9, sqAt=-9, stAt=-9;   // 손맛: 방울 숫자 펀치, 착지 찌그러짐, 점프 늘어남이 시작된 때
 let chickTop=null, bq=[], parts=[], gusts=[], clouds=[], bubble=null, bubA=1, msg=null, deaths=0, shake=0, freeze=0, chickX=40, chickY=150, warp=null, stuck=0, lift=null;
 /* 판 첫 자리: ◀▶ 버튼 오른쪽 끝보다 조금 더 오른쪽 (키 작은 폰에서 늘곰이 버튼 뒤에 숨지 않게). 화면이 넓으면 예전처럼 두 칸째 */
 function startX(){ let r=0; try{ const el=document.getElementById('pad'); r=(el.offsetLeft+el.offsetWidth)*dprU/k; }catch(e){} return Math.max(2*T,Math.min(8*T,Math.ceil(r+8))); }
@@ -648,7 +657,7 @@ function reset(){ thinBtn=false; document.body.classList.remove('thin');
   P={x:startX(),y:GTOP-22,w:12,h:22,vx:0,vy:0,face:1,ground:true,coy:0,grey:0,inv:0,shield:bonus?1:0,coins:bonus?5:0,pcs:0,
      charge:0,charging:false,full:false,glide:false,jumpHeld:false,boost:false,runT:0,airT:0,coat:false,puffCd:0,bHold:0};
   BGM.rewind(); care={b:0,s:0,n:0}; cush={x:22,w:28,lock:false}; med=null;
-  held=-1; cam=0; maxX=P.x; cp={x:P.x,y:P.y}; tNow=0; playT=0; parts=[]; gusts=[]; clouds=[]; bubble=null; bq=[]; msg=null; deaths=0; shake=0; bolt=null; boltNext=2.5; freeze=0; chickX=P.x+30; chickY=P.y-20; warp=null; stuck=0; lift=null;
+  held=-1; cam=0; maxX=P.x; cp={x:P.x,y:P.y}; tNow=0; coinAt=sqAt=stAt=-9; playT=0; parts=[]; gusts=[]; clouds=[]; bubble=null; bq=[]; msg=null; deaths=0; shake=0; bolt=null; boltNext=2.5; freeze=0; chickX=P.x+30; chickY=P.y-20; warp=null; stuck=0; lift=null;
   // 금주의 표어는 길가 간판으로만 보여 준다 (말풍선까지 같은 말을 하면 겹친다)   // 판마다 첫 말은 간판의 표어. 다음 말이 오면 1초 뒤에 자리를 내준다 (첫 판의 조작 안내가 늦지 않게)
 }
 
@@ -741,7 +750,7 @@ function note(t){ msg={t,until:tNow+1.7}; }
 /* 2주차 판 방울 상한 (2026-11-30 선생님 결정: 1주차 기록은 그대로 두고 2주차 판만). 판에 놓인 방울을 다 모으고 방석 숨 3개를 더한 수에 조금 여유를 둔 값.
    상한에 닿으면 판 안에서 더 세지 않고 위쪽 방울 칸에 「최대」를 붙인다. 1주차 판과 훈련장은 상한이 없다(지갑에서는 예전처럼 판마다 300까지) */
 const COIN_CAP={6:75,7:70,8:85,9:32,10:125}, capOf=i=>COIN_CAP[i]??Infinity, addCoin=()=>{ if(P.coins<capOf(stageNo)) P.coins++; };
-function popCoin(x,y,h){ addCoin(); parts.push({pop:true,x:x-4,y:y-10,vx:0,vy:-175,t:.42,T0:.42,h:(h||0)%4,g:520}); SFX.coin(); }
+function popCoin(x,y,h){ addCoin(); coinAt=tNow; parts.push({pop:true,x:x-4,y:y-10,vx:0,vy:-175,t:.42,T0:.42,h:(h||0)%4,g:520}); SFX.coin(); }
 function hurt(dir,bm){   // bm: 보스가 내보낸 뭉치에 맞았다
   if(P.inv>0) return;
   if(P.shield){ P.shield=0; P.inv=1.2; note('색 방패가 막았다'); puff(P.x+6,P.y+11,12,'#69b4e6',60); tone(520,.12,'triangle',.06); return; }
@@ -821,7 +830,7 @@ function step(dt){
   P.vx=Math.max(-maxV,Math.min(maxV,P.vx));
   // 점프
   jBuf-=dt; P.coy-=dt;
-  if(jBuf>0&&P.coy>0&&!P.charging&&!pressOn()){ P.vy=JUMP; P.coy=0; jBuf=0; P.jumpHeld=true; P.glide=false; P.boost=false; SFX.jump(); dust(P.x+6,P.y+P.h,P.face);
+  if(jBuf>0&&P.coy>0&&!P.charging&&!pressOn()){ P.vy=JUMP; P.coy=0; jBuf=0; P.jumpHeld=true; P.glide=false; P.boost=false; stAt=tNow; SFX.jump(); dust(P.x+6,P.y+P.h,P.face);
     if(hz0&&!hz0.done){ hz0.n++; shake=.12; tone(90,.18,'square',.07,-30); if(hz0.n>=2){ hz0.n=0; P.x=hz0.x-24; P.vx=0; note('쉿! 쿵 소리가 두 번 났다. 처음부터 살금살금'); } else note('쿵! 쉿— 한 번 더 쿵 하면 처음부터'); } }
   else if(jBuf>0&&!P.ground&&P.coy<=0&&P.vy>-40&&P.airT>.12) P.glide=true;
   if(!K.j){ P.jumpHeld=false; P.glide=false; }
@@ -842,7 +851,7 @@ function step(dt){
   { const c0=Math.floor(P.x/T), c1=Math.floor((P.x+P.w-.01)/T);
     if(P.vy>=0){ const r=Math.floor((P.y+P.h)/T); let land=false, padC=-1; for(let c=c0;c<=c1;c++){ const v=at(c,r); if(solidT(v)&&P.y+P.h-P.vy*dt<=r*T+1.5){ land=true; if(v===5) padC=c; } }
       if(land){ P.y=r*T-P.h; if(padC>=0){ P.vy=PADV; P.boost=true; P.jumpHeld=false; padT[padC]=tNow; SFX.pad(); puff(P.x+6,P.y+P.h,6,'#f7c9a8',40); }
-        else { if(!wasG&&vy0>150) dust(P.x+6,P.y+P.h,0); P.vy=0; P.ground=true; } } }
+        else { if(!wasG&&vy0>150){ dust(P.x+6,P.y+P.h,0); sqAt=tNow; } P.vy=0; P.ground=true; } } }
     else { const r=Math.floor(P.y/T); const sol=[]; for(let c=c0;c<=c1;c++) if(solidT(at(c,r))) sol.push(c);
       if(sol.length){ let nudged=false;
         if(sol.length===1&&c0!==c1){ const c=sol[0], o=c===c0?(c0+1)*T-P.x:P.x+P.w-c*T; if(o<=4){ P.x+=c===c0?o+.01:-o-.01; nudged=true; } }
@@ -860,7 +869,7 @@ function step(dt){
   if(P.x>maxX&&!room) maxX=P.x;
   const still=P.ground&&Math.abs(P.vx)<8;
   // 모으기
-  for(const c of coins) if(!c.got&&Math.abs(c.x-P.x-6)<10&&Math.abs(c.y-P.y-11)<14){ c.got=true; addCoin(); SFX.coin(); puff(c.x,c.y,4,'#ffffff',30,1); }
+  for(const c of coins) if(!c.got&&Math.abs(c.x-P.x-6)<10&&Math.abs(c.y-P.y-11)<14){ c.got=true; addCoin(); coinAt=tNow; SFX.coin(); parts.push({pp:true,x:c.x,y:c.y,h:c.h,vy:0,t:.3,T0:.3}); }   // 방울이 커졌다 작아지며 떠올라 흐려진다
   for(const p of pieces) if(!p.got&&Math.abs(p.x-P.x-6)<12&&Math.abs(p.y-P.y-11)<16){ p.got=true; P.pcs++; note('숨은 색 조각 '+P.pcs+'/3'); puff(p.x,p.y,16,'#d9512c',70); SFX.item(); }
   if(post&&room&&room.kind==='top'){ const over=P.x+P.w>post.x-2&&P.x<post.x+post.w+2&&P.y<post.y+post.h&&P.y+P.h>post.y-4;
     if(over&&!post.busy){ post.busy=true; SFX.item(); puff(post.x+8,post.y,10,'#ffffff',50); skyCard(); }
@@ -1350,7 +1359,12 @@ function draw(){ if(radio) radio.r=null;
   // 늘곰. 통로를 탈 때는 아래로 가라앉고(올라올 때는 반대로), 통로를 한 번 더 그려서 가라앉은 몸을 가린다
   { let f; if(lift) f=lift.ph==='down'?'glide':'jump'; else if(P.charging) f=(P.charge<1&&Math.floor(tNow*5)%2)?'idle':'breath'; else if(!P.ground) f=P.glide?'glide':(P.vy<0?'jump':'fall'); else if(Math.abs(P.vx)>8) f='run'+(Math.floor(P.runT*11)%4); else f=Math.floor(tNow*1.6)%2?'idle2':'idle';
     const sink=!warp?0:warp.ph==='in'?Math.min(1,warp.t/.5)*26:warp.ph==='out'?(1-Math.min(1,warp.t/.45))*26:26;
-    if(!med&&sink<26&&!(P.inv>0&&Math.floor(tNow*16)%2)) spr((P.coat?A.BEARR:lookArt())[warp?'idle':f],P.x-8-cx,P.y-3-cy+Math.round(sink),!(P.grey>0),P.face<0);
+    if(!med&&sink<26&&!(P.inv>0&&Math.floor(tNow*16)%2)){ const bs=(P.coat?A.BEARR:lookArt())[warp?'idle':f];
+      // 손맛: 뛰어오를 때 0.14초 위로 길어지고, 착지하면 0.2초 납작했다가 통 튀며 돌아온다(발밑 기준, 부피는 그대로)
+      let sy=1; const ts=tNow-stAt, tq=tNow-sqAt;
+      if(!warp&&!lift){ if(tq>=0&&tq<.2&&sqAt>=stAt){ const k=tq/.2, c3=2.70158; sy=.82+.18*(1+c3*Math.pow(k-1,3)+1.70158*Math.pow(k-1,2)); } else if(ts>=0&&ts<.14) sy=1+.16*(1-ts/.14); }
+      if(sy===1) spr(bs,P.x-8-cx,P.y-3-cy+Math.round(sink),!(P.grey>0),P.face<0);
+      else { const im=P.grey>0?(P.face<0?bs.gf:bs.g):(P.face<0?bs.cf:bs.c); bx.save(); bx.imageSmoothingEnabled=false; bx.translate(Math.round(P.x-8-cx)+14,Math.round(P.y-3-cy)+25); bx.scale(1/Math.sqrt(sy),sy); bx.drawImage(im,-14,-25); bx.restore(); } }
     // 축구 유니폼(ball)을 입으면 공이 발 앞에서 통통 튀며 따라온다(서 있으면 튀기고, 달리면 앞에서 굴러감)
     if(!med&&!warp&&!lift&&!P.coat&&(LOOKP||(LOOKP=lookPal())).ball){ const tx=P.x+6+P.face*13-4, gy=P.y+P.h-8, run=P.ground&&Math.abs(P.vx)>8;
       const ty=gy-(P.ground?Math.abs(Math.sin((run?P.runT*11:tNow*4)*1.57))*(run?2:6):0);
@@ -1366,7 +1380,8 @@ function draw(){ if(radio) radio.r=null;
       if(room&&room.et>0) ring(px,py-12,room.et,'#d9512c','#5c6269'); else if(room&&!room.done&&room.p>0) ring(px,py-12,room.p,'#d9512c','#5c6269'); } }
   // 조각들
   for(const p of parts){ const x=Math.round(p.x-cx), y=Math.round(p.y-cy);
-    if(p.pop) bx.drawImage(A.DROP[p.h].c,x,y); else if(p.deb) bx.drawImage(A.BRICK.c,p.sx,p.sy,7,7,x,y,7,7);
+    if(p.pp){ const e=1-Math.pow(p.t/p.T0,3), sc=1.7-.7*e; bx.save(); bx.imageSmoothingEnabled=false; bx.globalAlpha=Math.max(0,1-e); bx.translate(x,Math.round(y-e*18)); bx.scale(sc,sc); bx.drawImage(A.DROP[p.h].c,-4,-5); bx.restore(); }
+    else if(p.pop) bx.drawImage(A.DROP[p.h].c,x,y); else if(p.deb) bx.drawImage(A.BRICK.c,p.sx,p.sy,7,7,x,y,7,7);
     else { const s=p.t<p.T0*.4?Math.max(1,p.s-1):p.s; bx.fillStyle=p.col; bx.fillRect(x,y,s,s); } }
   // 병아리 요원
   chickTop=null;
@@ -1388,7 +1403,7 @@ function draw(){ if(radio) radio.r=null;
   { const fd=!warp?0:warp.ph==='close'?Math.min(1,warp.t/.25):warp.ph==='wait'?1:warp.ph==='open'?1-Math.min(1,warp.t/.25):0;
     if(fd>0){ const a=dark=Math.ceil(fd*4)/4; bx.globalAlpha=a; bx.fillStyle='#1f1b18'; bx.fillRect(0,0,W,H); bx.globalAlpha=1; for(const t of texts) t.al=1-a; } }
   // 위쪽 표시
-  box(4,4,96,16,'#fff8e8','#1f1b18'); bx.drawImage(A.DROP[3].c,8,7); texts.push({t:P.coins>=capOf(stageNo)?P.coins+' 최대':String(P.coins),x:19,y:16.5,s:10,c:'#1f1b18',f:DISP});
+  box(4,4,96,16,'#fff8e8','#1f1b18'); bx.drawImage(A.DROP[3].c,8,7); texts.push({t:P.coins>=capOf(stageNo)?P.coins+' 최대':String(P.coins),x:19,y:16.5,s:10*(1+.35*Math.max(0,1-(tNow-coinAt)/.14)),c:'#1f1b18',f:DISP});   // 방울을 먹는 순간 숫자가 한 번 커졌다 돌아온다
   for(let i=0;i<3;i++){ const x=50+i*11, on=i<P.pcs; bx.fillStyle=on?'#1f1b18':'#cdbf9f'; bx.fillRect(x+2,8,3,1); bx.fillRect(x+1,9,5,1); bx.fillRect(x,10,7,3); bx.fillRect(x+1,13,5,1); bx.fillRect(x+2,14,3,1); if(on){ bx.fillStyle='#d9512c'; bx.fillRect(x+2,9,3,1); bx.fillRect(x+1,10,5,3); bx.fillRect(x+2,13,3,1); } }
   if(P.shield){ bx.fillStyle='#1f1b18'; bx.fillRect(86,7,9,7); bx.fillRect(87,14,7,2); bx.fillRect(89,16,3,1); bx.fillStyle='#69b4e6'; bx.fillRect(87,8,7,6); bx.fillRect(88,14,5,1); bx.fillRect(89,15,3,1); }
   { const x0=108, x1=W-topR; if(x1>x0+30){ bx.fillStyle='#1f1b18'; bx.fillRect(x0,11,x1-x0,3); bx.fillStyle='#8b9198'; bx.fillRect(x0,12,x1-x0,1); bx.fillStyle='#d9512c'; bx.fillRect(x0,12,Math.round((x1-x0)*Math.min(1,(room?room.ret:P.x)/door.x)),1);
@@ -1797,6 +1812,8 @@ function drawPost(x,y){ x=Math.round(x); y=Math.round(y); if(x<-30||x>W+10) retu
   const t=tNow*2.4, a=Math.floor(t)%3; if(!post.sent||a===0){ const sy=-6-Math.round(Math.abs(Math.sin(t))*3); f(7,sy,2,2,'#fff3c4'); f(6,sy+.5,4,1,'#fff3c4'); f(7.5,sy-1,1,4,'#fff3c4'); } }
 /* 하늘 게시판 카드: 선생님이 공개한 글을 보고, 한 줄(30자)을 띄운다. 이름 없이 보내고, 선생님이 확인해야 다른 요원에게 보인다.
    걱정되는 말은 보내지 않고 도움전화를 먼저 보여 준다(오류·의견과 같은 검사). 하루 세 번, 30초에 한 번 */
+/* 친구에게 건넬 말(자애 문구). 학교용 자애 명상 활동(UC버클리 Greater Good in Education 등)의 May you be happy / May we be happy 구절을 옮긴 것. 30자 안 */
+const SKY_KIND=['오늘 너에게 좋은 일이 있길 바라.','걱정하는 일이 잘 풀리길 바라.','우리 모두 오늘 행복하길.'];
 let skyMem=null, skyList=null, skyAt=0;
 function skyQuota(){ const s=loadSave().sky, d=today(), a=s&&s.d===d?s:null, b=skyMem&&skyMem.d===d?skyMem:null;
   return {d,n:Math.max(a?+a.n||0:0,b?b.n:0),t:Math.max(a?+a.t||0:0,b?b.t:0)}; }
@@ -1810,21 +1827,20 @@ function skyCard(){ if(!hv.hidden) return; clearTimeout(hvT); hvUnder=!ov.hidden
   const live=FB_ON&&!teacher();
   const shut=(eye,h,body,extra)=>{ hv.innerHTML=`<div class="card"><div class="eyebrow">${eye}</div><h2>${h}</h2>${body}<div class="row">${extra||''}<button id="h1">닫기</button></div></div>`; hv.scrollTop=0;
     const b=hvClose(); try{b.focus({preventScroll:true});}catch(e){} };
-  const form=text=>{ hv.innerHTML=`<div class="card"><div class="eyebrow">하늘 게시판 · 높은 구름 위 우체통</div><h2>하늘에 한 줄 띄우기</h2>
-  <div class="fb2"><div><ul class="skyl" id="sl"><li class="wait">${FB_ON?'하늘에 떠 있는 글을 불러오는 중이에요.':'본부와 연결하면 다른 요원들이 띄운 글이 여기 떠요.'}</li></ul>
-  <textarea id="ft" rows="2" maxlength="30" aria-label="하늘에 띄울 한 줄" placeholder="예) 오늘 하늘 진짜 파랗다"></textarea></div>
-  <div><p class="note" id="fn">이름 없이 보내요. 선생님이 읽고 나서 하늘에 떠요. 이름이나 연락처는 쓰지 마세요. 30자까지.${live?'':FB_ON?' 선생님 미리보기: 선생님 모드에서는 실제로 보내지지 않아요.':' 선생님 미리보기: 아직 본부와 연결하지 않아서 실제로 보내지지는 않아요.'}</p>
+  // 2026-11-27 선생님 요청(A-1 시안): 카드 안의 하늘 글 목록은 뺀다(같은 글이 하늘 방 배경에 이미 떠 있다). 위에서 아래로 글 칸 → 친구에게 건넬 말(자애 문구) → 단추 한 줄
+  const form=text=>{ hv.innerHTML=`<div class="card sk1"><h2>하늘에 한 줄 띄우기</h2>
+  <p class="note" id="fn">선생님이 읽은 뒤 하늘에 떠요.${live?'':FB_ON?' 선생님 미리보기: 선생님 모드에서는 실제로 보내지지 않아요.':' 선생님 미리보기: 아직 본부와 연결하지 않아서 실제로 보내지지는 않아요.'}</p>
+  <div class="skw"><textarea id="ft" rows="1" maxlength="30" aria-label="하늘에 띄울 한 줄" placeholder="오늘 본 하늘, 고마운 일, 응원 한마디"></textarea><span class="skn" id="skn" aria-hidden="true"></span></div>
+  <div class="skk"><p class="note"><b>친구에게 건넬 말 고르기</b></p><div class="row" role="group" aria-label="친구에게 건넬 말">${SKY_KIND.map((k,i)=>`<button class="kw" data-i="${i}" aria-pressed="false">${k}</button>`).join('')}</div></div>
   <p class="note" id="fm2" role="status" hidden></p>
-  <div class="row"><button class="go" id="f3">띄우기</button><button id="h1">닫기</button></div></div></div></div>`; hv.scrollTop=0;
+  <div class="row"><button class="go" id="f3">띄우기</button><button id="h1">닫기</button></div></div>`; hv.scrollTop=0;
     hvClose();
     const ta=hv.querySelector('#ft'), go=hv.querySelector('#f3'), m=hv.querySelector('#fm2'), tell=t=>{ m.textContent=t; m.hidden=!t; if(t) fbLift(m); };
-    ta.onfocus=()=>fbLiftSoon(ta); ta.value=text; ta.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go.click(); } };
-    const ul=hv.querySelector('#sl');
-    skyLoad().then(L=>{ if(!hv.contains(ul)) return; ul.innerHTML='';
-      const add=(t,cls)=>{ const li=document.createElement('li'); if(cls) li.className=cls; li.textContent=t; ul.append(li); };
-      if(L===null) add('지금은 하늘을 불러오지 못했어요. 글은 띄울 수 있어요.','wait');
-      else if(!L.length) add(FB_ON?'아직 하늘에 뜬 글이 없어요. 첫 줄을 띄워 보세요.':'본부와 연결하면 다른 요원들이 띄운 글이 여기 떠요.','wait');
-      else L.slice().reverse().forEach(t=>add(t)); });
+    const kws=[...hv.querySelectorAll('.kw')], cnt=hv.querySelector('#skn');
+    const sync=()=>{ const v=ta.value.trim(); kws.forEach(b=>b.setAttribute('aria-pressed',String(SKY_KIND[b.dataset.i]===v))); cnt.textContent=ta.value.length+'/30'; };
+    kws.forEach(b=>b.onclick=()=>{ SFX.tick(); ta.value=SKY_KIND[b.dataset.i]; sync(); tell(''); });   // 누르면 글 칸이 채워진다. 그대로 띄우거나 고쳐 써도 된다
+    ta.oninput=sync;
+    ta.onfocus=()=>fbLiftSoon(ta); ta.value=text; sync(); ta.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go.click(); } };
     go.onclick=()=>{ const raw=ta.value, t=raw.replace(/[\u0000-\u001f<>&]/g,' ').replace(/\s+/g,' ').trim().slice(0,30); tell('');
       if(t.length<2) return tell('두 글자 이상 적어 주세요.');
       const bad=fbRisk(t);

@@ -1111,6 +1111,8 @@ const cut=(t,n)=>{ t=String(t==null?'':t).replace(/\s+/g,' ').trim(); return t.l
    next = 판 끝에 받는 내일의 지령, now = 판 중간 깃발의 10초 지령. 보고(report)는 앞 판의 내일의 지령을 그대로 묻는다 */
 function ordOv(i,kind){ const d=DAYS[i], st=HQ.cached(), o=d&&st&&st.orders&&st.orders[d.date], v=o&&o[kind];
   return Array.isArray(v)&&cut(v[0],20)?[cut(v[0],20),cut(v[1],90)]:null; }
+/* 일상 지령(판 시작 보고·판 끝 내일의 지령)은 끈다. 게임 안에서 바로 하는 10초 지령만 남긴다 (2026-11-30 선생님: 지령이 겹쳐 보임) */
+const DAILY=false;
 const ordNext=i=>DAYS[i].next&&(ordOv(i,'next')||DAYS[i].next);
 const ordNow=i=>ordOv(i,'now')||DAYS[i].now||null;
 function ordReport(i){ const d=DAYS[i]; if(!d.report) return null; let j=i-1; while(j>=0&&!DAYS[j].next) j--; const o=j>=0&&ordOv(j,'next'); return o||d.report; }
@@ -1518,8 +1520,8 @@ function hqInfo(){ const put=s=>{ const r=ov.querySelector('#raid'); if(!r||!s||
    보고는 「했다 / 안 했다」 두 가지이고(예전의 「비슷하게 했다」 기록 alt는 했다로 본다), 판마다 한 번만 받는다. 했다고 보고한 판은 다시 할 때도 색 방패를 들고 시작한다. 첫 판은 보고 대신 본부가 색 방패를 챙겨 준다.
    미리 해 보는 기간과 선생님 모드에서는 앞 판만 깼으면 매번 묻는다 (카드를 언제든 확인할 수 있게) */
 function briefing(){ const sv=loadSave(), cl=sv.clear||{}, rp=(sv.rep||{})[stageNo];
-  const pv=prevSt(stageNo); if(pv>=0&&cl[pv]&&(free()||(!rp&&!cl[stageNo]&&(sv.day||{})[pv]!==today()))) return reportCard();
-  bonus=stageNo===0||!!rp; bonusNote=stageNo===0?'첫 작전 지원. 색 방패 1개와 색 방울 5개':'보고 완료. 색 방패 1개와 색 방울 5개'; moodCard(); }
+  const pv=prevSt(stageNo); if(DAILY&&pv>=0&&cl[pv]&&(free()||(!rp&&!cl[stageNo]&&(sv.day||{})[pv]!==today()))) return reportCard();
+  bonus=stageNo===0||!!rp||!DAILY; bonusNote=stageNo===0?'첫 작전 지원. 색 방패 1개와 색 방울 5개':DAILY?'보고 완료. 색 방패 1개와 색 방울 5개':'본부 지원. 색 방패 1개와 색 방울 5개'; /* 보고를 끈 동안은 모두에게 보고했을 때와 같은 지원 */ moodCard(); }
 /* 지원 물자(색 방패와 색 방울)는 「했다」든 「안 했다」든 똑같이 준다: 지령을 한 값이 아니라 있는 그대로 보고한 값이다 (「했다」에만 주면 안 하고도 누르게 된다).
    「했다」 뒤에는 해 보니 어땠는지 한 번 더 묻고, 「안 했다」 뒤에는 집에서 바로 할 수 있는 지령(DAYS의 report 셋째 칸)이면 지금 해 보겠느냐고 묻는다.
    어땠는지 고른 것과 지금 해 본 것은 어디에도 남기지 않는다. 서버에는 예전처럼 그 판의 첫 보고(했다/안 했다)만 간다 */
@@ -1666,7 +1668,7 @@ function bpCard(tab){ if(tab) bpTab=tab; const fresh=hv.hidden; if(fresh){ clear
   const sv=loadSave(), w=wallet(sv), open=shopOpen(), md=moodToday(sv);
   const tabs=`<div class="tabs" role="tablist">${[['bag','가방'],['shop','상점'],['deco','꾸미기']].map(([k,n])=>`<button class="dk${bpTab===k?' on':''}" data-tab="${k}" role="tab" aria-selected="${bpTab===k}">${n}</button>`).join('')}</div>`;
   let body='';
-  if(bpTab==='bag'){ const toys=ownToys().length, last=(()=>{ const cl=sv.clear||{}; let i=-1; DAYS.forEach((d,n)=>{ if(cl[n]&&d.next) i=n; }); return i<0?null:{nl:DAYS[i].nl,next:ordNext(i).map(escH)}; })();
+  if(bpTab==='bag'){ const toys=ownToys().length, last=(()=>{ const cl=sv.clear||{}; let i=-1; DAYS.forEach((d,n)=>{ if(cl[n]&&d.next) i=n; }); return i<0||!DAILY?null:{nl:DAYS[i].nl,next:ordNext(i).map(escH)}; })();
     body=`<div class="wal">${w.left}<small>색 방울</small></div>
     <p class="note">판마다 가장 많이 모은 방울이 지갑에 모여요. 같은 판을 다시 하면 기록을 넘긴 만큼만 더 들어와요. 물건을 사도 순위는 줄지 않아요.</p>
     ${last?`<div class="order"><div class="eyebrow">${last.nl||'받은 지령'}</div><p><b>「${last.next[0]}」</b> ${last.next[1]}</p></div>`:''}
@@ -1888,7 +1890,7 @@ function finish(){ running=false; SFX.clear();
   const pcs=P.pcs, coinsN=P.coins;
   const second=now=>{ const same=now===mood, t=now?(same?'그대로 「'+was+'」':'「'+was+'」에서 「'+MOODN[now]+'」'+(/[가-힣]/.test(MOODN[now])&&(MOODN[now].charCodeAt(MOODN[now].length-1)-44032)%28?'으로':'로')):(d.done||'글자 조각 「'+d.letter+'」 확보');
     card(`${head}<h2>${t}</h2>${now?`<p>${same?'그대로여도 괜찮다. 한 번 더 들여다봤으면 됐다.':'몇 분 사이에도 날씨는 바뀐다.'}</p>`:''}
-    <div class="order"><div class="eyebrow">${d.nl||'내일의 지령'}</div><p><b>「${escH(ordNext(stageNo)[0])}」</b> ${escH(ordNext(stageNo)[1])}</p></div>
+    ${DAILY?`<div class="order"><div class="eyebrow">${d.nl||'내일의 지령'}</div><p><b>「${escH(ordNext(stageNo)[0])}」</b> ${escH(ordNext(stageNo)[1])}</p></div>`:''}
     <p class="note" id="fr" hidden></p>
     <div class="row">${newToy?'<button class="go" id="f2">말랑이 받기</button><button id="f1">본부로</button>':'<button class="go" id="f1">본부로</button>'}</div>`);
     // 오늘의 곡 줄과 「전교 정화에 1 보탰어요」는 카드에 띄우지 않는다(2026-11-26 선생님: 굳이 필요 없다). 곡은 본부 문 앞 라디오에만

@@ -6,17 +6,18 @@ const PAL={k:'#1f1b18',w:'#ffffff',c:'#f6ead0',C:'#d6c198',r:'#d9512c',R:'#a03a1
   H:'#3b2f29',g:'#6fae5c',G:'#3f7d45',l:'#9bd07a',d:'#c08a4a',D:'#94642f',s:'#69b4e6',S:'#3f86c2',
   y:'#f3c744',Y:'#c9951c',n:'#ee8a2f',f:'#c9cfd5',F:'#9aa2ab',x:'#6b727a',p:'#f7c9a8',P:'#d99a7a',
   A:'#d9512c',a:'#a03a1c',
-  u:'#dcc095',U:'#b59565',v:'#1f1b18'};   // u U = 모자, v = 선글라스 알 (늘곰 꾸미기로 코트와 따로 칠한다. 기본은 코트·먹색과 같다)
+  u:'#dcc095',U:'#b59565',v:'#1f1b18',
+  j:'#ffffff',J:'#d6dbe0',z:'#ffffff',Z:'#d6dbe0',i:'#ffffff',I:'#d6dbe0',K:'#1f1b18'};   // j J z Z i I K = 축구 유니폼 무늬·반바지·양말·축구화   // u U = 모자, v = 선글라스 알 (늘곰 꾸미기로 코트와 따로 칠한다. 기본은 코트·먹색과 같다)
 const hex=c=>{ const n=parseInt(c.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
 const grey=c=>{ const [r,g,b]=hex(c); const L=r*.3+g*.59+b*.11; const v=Math.round(L*.5+92); return 'rgb('+(v-3)+','+v+','+(v+5)+')'; };
-const GPAL={}; for(const key in PAL) GPAL[key]=(key==='k'||key==='v')?'#3a3d42':grey(PAL[key]);
+const GPAL={}; for(const key in PAL) GPAL[key]=(key==='k'||key==='v'||key==='K')?'#3a3d42':grey(PAL[key]);
 function cvs(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 function px(rows,pal,name){ const h=rows.length,w=rows[0].length,c=cvs(w,h),x=c.getContext('2d');
   rows.forEach((row,y)=>{ if(row.length!==w) throw new Error('그림 '+name+' '+y+'번째 줄 너비 '+row.length+'≠'+w);
     for(let i=0;i<w;i++){ const ch=row[i]; if(ch==='.') continue; const col=pal[ch]; if(!col) throw new Error('그림 '+name+' 색 '+ch); x.fillStyle=col; x.fillRect(i,y,1,1); } });
   return c; }
 function flip(c){ const o=cvs(c.width,c.height),x=o.getContext('2d'); x.translate(c.width,0); x.scale(-1,1); x.drawImage(c,0,0); return o; }
-function greyPal(p){ const o={}; for(const key in p) o[key]=(key==='k'||key==='v')?'#3a3d42':grey(p[key]); return o; }
+function greyPal(p){ const o={}; for(const key in p) o[key]=typeof p[key]!=='string'||p[key][0]!=='#'?p[key]:(key==='k'||key==='v'||key==='K')?'#3a3d42':grey(p[key]); return o; }
 function set(rows,name,pal){ const c=px(rows,pal||PAL,name), g=px(rows,pal?greyPal(pal):GPAL,name); return {c,g,cf:flip(c),gf:flip(g),w:c.width,h:c.height}; }
 
 /* ---------- 늘곰 요원 (오른쪽을 봄) ---------- */
@@ -57,12 +58,31 @@ const WINGL=['...kkk','..kttt','.ktttt','kTtttt','kTtttt','.kTTtt','..kkkk'];
 const WINGR=['kkk.','ttk.','tttk','tttk','ttk.','kk..'];
 // 모자(0~4줄)는 u U, 선글라스(7~8줄 가운데)는 v로 글자를 나눠 둔다
 const BEAR_UP2=BEAR_UP.map((r,y)=>y<5?r.replace(/t/g,'u').replace(/T/g,'U'):(y===7||y===8)?r.slice(0,6)+r.slice(6,16).replace(/k/g,'v')+r.slice(16):r);
-function bear(P){ const F={};
-  const up=px(BEAR_UP2,P,'bear'), wl=px(WINGL,P,'wl'), wr=px(WINGR,P,'wr');
+/* 축구 유니폼(P.kit): 코트 자리를 반소매 상의(t T, 무늬 j J)·반바지(z Z)·양말(i I)·축구화(K)로 바꿔 그린다.
+   'stripe' 세로 줄무늬, 'sash' 어깨띠+주장 완장(y), 'plain' 민무늬 상의(공은 stage.html에서 따로 그린다) */
+function kitRows(kind){
+  const up=BEAR_UP2.map((r,y)=>{ if(y<12||y>18) return r;
+    if(y===18) return r.replace(/t/g,'z').replace(/T/g,'Z');
+    let q=r.replace('o','T').replace(/c/g,'t'); if(y===12) q=q.slice(0,9)+'cc'+q.slice(11);
+    if(y===13) q=q.slice(0,10)+'c'+q.slice(11);
+    if(y===16) q=q.replace(/T/g,'t').slice(0,5)+'T'+q.replace(/T/g,'t').slice(6);   // 허리띠 줄은 상의 밑단으로
+    return q.split('').map((ch,x)=>{ if(ch!=='t'&&ch!=='T') return ch;
+      if(kind==='stripe'&&x%4<2) return ch==='t'?'j':'J';
+      if(kind==='sash'){ const d=x+(y-12)-15; if(d===0||d===1) return 'j'; }
+      return ch; }).join(''); });
+  const sl=(r,n)=>r.map((q,i)=>n.includes(i)?q.replace(/t/g,'b'):kind==='stripe'?q.replace(/t/g,(m,x)=>x%2?'t':'j'):q);
+  const arm={down:{...ARM.down,r:sl(ARM.down.r,[3,4]).map((q,i)=>i===2?q.replace(/[tj]/g,kind==='sash'?'y':'c'):q)},
+    fwd:{...ARM.fwd,r:sl(ARM.fwd.r,[2,3])},
+    back:{...ARM.back,r:sl(ARM.back.r,[2,3])},
+    up:{...ARM.up,r:sl(ARM.up.r,[0,1,2])}};
+  const legs={}; for(const n in LEGS) legs[n]=LEGS[n].map((r,i)=>i===0?r.replace(/b/g,'z').replace(/B/g,'Z'):i===1?r.replace(/b/g,'i').replace(/B/g,'I'):i===2?r.replace(/[bB]/g,'K'):r);
+  return {up,arm,legs}; }
+function bear(P){ const F={}, KIT=P.kit?kitRows(P.kit):null, ARMS=KIT?KIT.arm:ARM, LEG=KIT?KIT.legs:LEGS;
+  const up=px(KIT?KIT.up:BEAR_UP2,P,'bear'), wl=px(WINGL,P,'wl'), wr=px(WINGR,P,'wr');
   const mk=(legs,arm,uy,wings)=>{ const c=cvs(28,25),x=c.getContext('2d');
     if(wings){ x.drawImage(wl,1,13+uy); x.drawImage(wr,20,13+uy); }
-    x.drawImage(px(LEGS[legs],P,'legs'),5,21); x.drawImage(up,5,1+uy);
-    const a=ARM[arm]; x.drawImage(px(a.r,P,'arm'),5+a.x,1+uy+a.y); return c; };
+    x.drawImage(px(LEG[legs],P,'legs'),5,21); x.drawImage(up,5,1+uy);
+    const a=ARMS[arm]; x.drawImage(px(a.r,P,'arm'),5+a.x,1+uy+a.y); return c; };
   F.idle=mk('idle','down',0); F.idle2=mk('idle','down',1); F.run0=mk('runA','fwd',0); F.run1=mk('pass','down',-1); F.run2=mk('runB','back',0); F.run3=mk('pass','down',-1);
   F.jump=mk('jump','up',0); F.fall=mk('fall','fwd',0); F.glide=mk('fall','up',0,true); F.breath=mk('idle','down',-1);
   return F; }

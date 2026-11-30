@@ -805,7 +805,7 @@ function step(dt){
   if(K.b&&!prevB&&P.coat&&P.puffCd<=0){ gusts.push({x:P.x+6+P.face*8,y:P.y+9,dir:P.face,left:84,pow:.3,puff:true}); P.puffCd=.38; SFX.gust(.3); } prevB=K.b;
   // 숨 모으기
   const wantB=K.b&&P.ground&&(!P.coat||P.bHold>.16)&&!(room&&(room.kind==='stone'||room.kind==='breath'));
-  if(wantB){ if(!P.charging){ P.charging=true; P.charge=0; P.full=false; } P.charge=Math.min(1,P.charge+dt/(deep()?4:1.5)); if(P.charge>=1&&!P.full){ P.full=true; SFX.full(); } }
+  if(wantB){ if(!P.charging){ P.charging=true; P.charge=0; P.full=false; } P.charge=Math.min(1,P.charge+dt/(deep()?(noiseIn()&&!bossC&&!mg?2.5:4):1.5));   /* 소음 구름은 2.5초 (2026-11-30 선생님: 4초는 길다). 보스의 깊은 숨은 4초 그대로 */ if(P.charge>=1&&!P.full){ P.full=true; SFX.full(); } }
   else if(P.charging){ P.charging=false; if(P.charge>.12){ gusts.push({x:P.x+6+P.face*8,y:P.y+9,dir:P.face,left:46+128*P.charge,pow:P.charge}); SFX.gust(P.charge); if(P.charge>=1) care.b++; } P.charge=0; }
   // 좌우
   const hz0=hushIn(), maxV=hz0?44:P.grey>0?66:MAXV; let ax=0;

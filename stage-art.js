@@ -59,7 +59,7 @@ const WINGR=['kkk.','ttk.','tttk','tttk','ttk.','kk..'];
 // 모자(0~4줄)는 u U, 선글라스(7~8줄 가운데)는 v로 글자를 나눠 둔다
 const BEAR_UP2=BEAR_UP.map((r,y)=>y<5?r.replace(/t/g,'u').replace(/T/g,'U'):(y===7||y===8)?r.slice(0,6)+r.slice(6,16).replace(/k/g,'v')+r.slice(16):r);
 /* 축구 유니폼(P.kit): 코트 자리를 반소매 상의(t T, 무늬 j J)·반바지(z Z)·양말(i I)·축구화(K)로 바꿔 그린다.
-   'stripe' 세로 줄무늬, 'sash' 어깨띠+주장 완장(y), 'plain' 민무늬 상의(공은 stage.html에서 따로 그린다) */
+   'stripe' 세로 줄무늬(상점 축구 유니폼), 'sash' 어깨띠+주장 완장(y), 'plain' 민무늬. 따라오는 공(pal.ball)은 stage.html에서 그린다 */
 function kitRows(kind){
   const up=BEAR_UP2.map((r,y)=>{ if(y<12||y>18) return r;
     if(y===18) return r.replace(/t/g,'z').replace(/T/g,'Z');

@@ -1857,10 +1857,12 @@ function finish(){ running=false; SFX.clear();
    (같은 판을 되풀이해서 쌓이지 않게), 코드가 다른 기록과 겹치면 비어 있는 코드로 바꿔 돌려준다.
    본부 주소(config.js)가 없으면 순위표는 나오지 않는다. 선생님 모드에서는 기록 없이 순위만 본다 */
 const CODE_C=['파란','하늘','초록','연두','노란','주황','빨간','분홍','보라','남색','하얀','까만','회색','은빛','금빛','민트','살구','밤색','청록','무지개'];
-const CODE_A=['돌고래','수달','너구리','고슴도치','펭귄','올빼미','다람쥐','여우','판다','코알라','거북이','고래','해달','참새','두루미','호랑이','사슴','토끼','물개','카멜레온','나무늘보','미어캣','라쿤','부엉이','치타','늑대','까치','문어','도마뱀','햄스터'];
+const CODE_A=['돌고래','수달','너구리','고슴도치','펭귄','올빼미','다람쥐','여우','판다','코알라','거북이','고래','해달','참새','두루미','호랑이','사슴','토끼','물개','카멜레온','나무늘보','미어캣','라쿤','치타','늑대','까치','문어','도마뱀','햄스터'];
 const newCode=()=>CODE_C[Math.floor(Math.random()*CODE_C.length)]+CODE_A[Math.floor(Math.random()*CODE_A.length)];
 function agent(){ const sv=loadSave(), a=sv.agent;
-  if(a&&typeof a==='object'&&/^[a-z0-9]{16}$/.test(a.id)&&typeof a.code==='string'&&/^[가-힣0-9]{3,12}$/.test(a.code)) return a;
+  if(a&&typeof a==='object'&&/^[a-z0-9]{16}$/.test(a.id)&&typeof a.code==='string'&&/^[가-힣0-9]{3,12}$/.test(a.code)){
+    if(!a.fixed&&/부엉이$/.test(a.code)){ sv.agent=Object.assign({},a,{code:newCode()}); putSave(sv); return sv.agent; }   // 부엉이는 목록에서 뺐다. 아직 굳지 않은 코드면 새로 뽑는다
+    return a; }
   let id=''; try{ const u=new Uint8Array(16); crypto.getRandomValues(u); u.forEach(x=>id+=(x%36).toString(36)); }catch(e){ while(id.length<16) id+=Math.floor(Math.random()*36).toString(36); }
   sv.agent={id,code:newCode(),fixed:false}; putSave(sv); return sv.agent; }
 const rankShow=()=>FB_ON&&(teacher()||!!agent().fixed);

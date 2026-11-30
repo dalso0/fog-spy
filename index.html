@@ -916,7 +916,7 @@ let S;
 try{ S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S=JSON.parse(JSON.stringify(DEF)); }
 if(S.week>WEEKS.length) S.week=WEEKS.length;
 const CODE_C=['파란','하늘','초록','연두','노란','주황','빨간','분홍','보라','남색','하얀','까만','회색','은빛','금빛','민트','살구','밤색','청록','무지개'];
-const CODE_A=['돌고래','수달','너구리','고슴도치','펭귄','올빼미','다람쥐','여우','판다','코알라','거북이','고래','해달','참새','두루미','호랑이','사슴','토끼','물개','카멜레온','나무늘보','미어캣','라쿤','부엉이','치타','늑대','까치','문어','도마뱀','햄스터'];
+const CODE_A=['돌고래','수달','너구리','고슴도치','펭귄','올빼미','다람쥐','여우','판다','코알라','거북이','고래','해달','참새','두루미','호랑이','사슴','토끼','물개','카멜레온','나무늘보','미어캣','라쿤','치타','늑대','까치','문어','도마뱀','햄스터'];
 function newCode(){ return CODE_C[Math.floor(Math.random()*CODE_C.length)]+CODE_A[Math.floor(Math.random()*CODE_A.length)]; }
 if(!S.code||/^SPY-/.test(S.code)){ S.code=newCode(); }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }

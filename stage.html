@@ -322,7 +322,7 @@ const SFX={
 const grid=new Uint8Array(COLS*ROWS); let boxes={}, bumps={}, padT={};
 const at=(c,r)=>(c<0||c>=COLS)?2:(r<0||r>=ROWS)?0:grid[r*COLS+c];
 const set=(c,r,v)=>{ if(c>=0&&c<COLS&&r>=0&&r<ROWS) grid[r*COLS+c]=v; };
-let coins,pieces,mungs,swarms,curtains,walls,flags,says,items,door,decor,nook,room,bossC,sign,radio,post=null, noises=[], beats=[], beatG={}, hushes=[], mg=null, rings=[], beatLast=-1, zigs=[], zigHint=0;
+let coins,pieces,mungs,swarms,curtains,walls,flags,says,items,door,decor,nook,room,bossC,sign,radio,post=null, noises=[], beats=[], beatG={}, hushes=[], mg=null, rings=[], beatLast=-1, zigs=[], zigHint=0, swarmHint=0;
 /* 주간 보스 「회색 장막」이 뭉치를 내보내는 박자. 겹(hp)마다 한 떼를 내보내는 때(t, 초), 뭉치 빠르기(v), 떼 사이에 쉬는 시간(rest)이 다르다.
    보스가 내보낸 뭉치는 숨 바람을 한 번 막는다. 그래서 떼를 밟거나 넘긴 다음, 장막이 눈을 감고 쉬는 틈에 숨을 끝까지 모아 불어야 장막에 닿는다.
    덜 모은 바람은 보스 뭉치를 날리지 못한다 (숨 버튼을 톡톡 눌러 떼를 다 날리면 넘길 일이 없어져서. 주홍 코트의 짧은 바람은 날린다).
@@ -563,7 +563,7 @@ function toysOf(sv){ const t=Array.isArray(sv.toys)?sv.toys.filter(k=>typeof k==
 function addToy(k){ const sv=loadSave(), t=toysOf(sv); if(t.includes(k)) return false; t.push(k); sv.toys=t; putSave(sv); return true; }
 function build(){
   grid.fill(0); boxes={}; bumps={}; padT={};
-  coins=[];pieces=[];mungs=[];swarms=[];curtains=[];walls=[];flags=[];says=[];items=[];decor=[]; nook=null; room=null; bossC=null; post=null; noises=[]; beats=[]; beatG={}; hushes=[]; mg=null; rings=[]; zigs=[]; zigHint=0;
+  coins=[];pieces=[];mungs=[];swarms=[];curtains=[];walls=[];flags=[];says=[];items=[];decor=[]; nook=null; room=null; bossC=null; post=null; noises=[]; beats=[]; beatG={}; hushes=[]; mg=null; rings=[]; zigs=[]; zigHint=0; swarmHint=0;
   const ground=(a,b)=>{ for(let c=a;c<=b;c++) for(let r=GY;r<ROWS;r++) set(c,r,1); };
   const hard=(a,b,r)=>{ for(let c=a;c<=b;c++) set(c,r,2); };
   const brick=(a,b,r)=>{ for(let c=a;c<=b;c++) set(c,r,6); };
@@ -926,11 +926,11 @@ function step(dt){
   // 띵띵이
   for(const s of swarms){ if(s.state==='gone') continue;
     let sx=0; for(const b of s.bugs) sx+=b.x; sx/=s.bugs.length;
-    if(s.state==='idle'){ for(const b of s.bugs) b.y+=Math.sin(tNow*3+b.ph)*8*dt; if(Math.abs(P.x-sx)<125){ s.state='alert'; SFX.alert(); } }
+    if(s.state==='idle'){ for(const b of s.bugs) b.y+=Math.sin(tNow*3+b.ph)*8*dt; if(Math.abs(P.x-sx)<125){ s.state='alert'; SFX.alert(); if(!swarmHint&&wkOf(stageNo)>1){ swarmHint=1; say('띵띵이 떼다. 쫓아오면 손을 떼고 가만히 있어라 삐약.',6); } } }   // 2주차 판에는 띵띵이 안내 말이 없어서, 1주차를 건너뛴 학생도 알 수 있게 판마다 한 번 알려 준다 (2026-11-30)
     else if(s.state==='alert'){ const active=!still; if(active) s.calm=0; else s.calm+=dt;
       for(const b of s.bugs){ const a=b.ph+tNow*2.2, tx=P.x+6+(active?0:Math.cos(a)*30), ty=P.y+8+(active?0:Math.sin(a)*20-12);
         const dx=tx-b.x, dy=ty-b.y, d=Math.hypot(dx,dy)||1, sp=active?132:85; b.x+=dx/d*Math.min(sp*dt,d); b.y+=dy/d*Math.min(sp*dt,d);
-        if(active&&Math.abs(b.x-P.x-6)<8&&Math.abs(b.y-P.y-11)<12){ hurt(Math.sign(dx)||1); b.x-=dx/d*28; b.y-=28; } }
+        if(active&&Math.abs(b.x-P.x-6)<8&&Math.abs(b.y-P.y-11)<12){ const d0=deaths; hurt(Math.sign(dx)||1); if(deaths>d0&&wkOf(stageNo)>1) say('띵띵이는 가만히 있으면 지나간다. 손을 떼고 기다려라 삐약.',5); b.x-=dx/d*28; b.y-=28; } }
       if(Math.abs(P.x-sx)>300){ s.state='idle'; s.calm=0; }
       if(s.calm>=2.1){ s.state='leave'; s.t=0; for(let i=0;i<3;i++) popCoin(P.x+6+(i-1)*9,P.y-4,i+1); SFX.calm(); care.s++; note('가만히 있으니 지나갔다'); } }
     else { s.t+=dt; for(const b of s.bugs){ b.x+=(Math.cos(b.ph)*40+50)*dt; b.y-=100*dt; } if(s.t>2.2) s.state='gone'; } }
@@ -1153,7 +1153,7 @@ function drawSign(cx,cy,hz,edge){ const x=sign.x-cx; if(x>W+4||x<-130) return; s
   R(C.k,x,y,w,h); R(C.o,x+1,y+1,w-2,h-2); R(C.e,x+1,y+1,w-2,1); R(C.O,x+1,y+h-2,w-2,1);                        // 황토 틀
   R(C.k,x+2,y+2,w-4,h-4); R(C.c,x+3,y+3,w-6,h-6); R(C.r,x+3,y+3,w-6,9); R(C.q,x+3,y+3,w-6,1); R(C.k,x+3,y+12,w-6,1);   // 크림 종이와 주홍 머리띠
   const al=fadeFor(sign,x,y,w,h,cx,cy), lh=sign.fs+2;
-  texts.push({t:'금주의 표어',x:x+w/2,y:y+9.8,s:tiny(),c:col?'#fff8e8':'#eef1f3',a:'center',f:DISP,al});
+  texts.push({t:'이번 주 표어',x:x+w/2,y:y+9.8,s:tiny(),c:col?'#fff8e8':'#eef1f3',a:'center',f:DISP,al});
   sign.lines.forEach((l,i)=>texts.push({t:l,x:x+w/2,y:y+14+sign.fs+i*lh,s:sign.fs,c:col?'#1f1b18':'#3a3d42',w:'700',a:'center',f:BODY,al})); }
 function drawRadio(cx,cy,hz,edge){ const x=radio.x-cx; if(!A.RADIO||x>W+4||x<-150) return;   // 배포 직후 옛 그림 파일이 캐시에 남은 폰에서는 라디오 없이 돈다
   const col=radio.x<edge; bx.drawImage(col?A.RADIO.c:A.RADIO.g,x,hz-34);

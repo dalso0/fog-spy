@@ -1612,11 +1612,11 @@ function helpCard(){ if(!hv.hidden) return; clearTimeout(hvT); hq('once','phone'
    fogspy2.own = 산 물건(겹치지 않게 거른다), look = 입은 것 {coat,hat,lens}, deco = 놓아 둔 공간 물건, ob = 10초 지령 보너스 {날짜:1}.
    상점은 2주차 첫날(11.30 오후 3시)부터 열리고, 그날 마음 날씨를 고른 뒤에 살 수 있다. 선생님 모드는 모두 가진 것으로 보고 입어 보기만 한다 */
 const SHOP=[
-  {id:'s_plant',k:'room',n:'화분',p:30},{id:'s_cush',k:'room',n:'남색 방석',p:40},{id:'s_ball',k:'room',n:'축구공',p:50},{id:'s_lamp',k:'room',n:'작은 조명',p:60},
-  {id:'h_navy',k:'hat',n:'남색 모자',p:40,pal:{u:'#4a5a8a',U:'#2f3a5e',H:'#c9993f'}},{id:'h_white',k:'hat',n:'흰 모자',p:40,pal:{u:'#fff8e8',U:'#d6c198',H:'#1f1b18'}},
-  {id:'l_red',k:'lens',n:'주홍 선글라스',p:50,pal:{v:'#c43d1c'}},{id:'l_blue',k:'lens',n:'파란 선글라스',p:50,pal:{v:'#2f6fb0'}},
-  {id:'c_navy',k:'coat',n:'남색 코트',p:60,pal:{t:'#4a5a8a',T:'#2f3a5e'}},{id:'c_ink',k:'coat',n:'먹색 코트',p:60,pal:{t:'#5a524c',T:'#3a3430'}},
-  {id:'c_green',k:'coat',n:'초록 코트',p:80,pal:{t:'#6fae5c',T:'#3f7d45'}},{id:'c_kit',k:'coat',n:'축구 유니폼',p:200,pal:{kit:'stripe',ball:1,t:'#2f6fb0',T:'#24548a',j:'#ffffff',J:'#d6dbe0',c:'#ffffff',z:'#1f2f52',Z:'#16223c',i:'#2f6fb0',I:'#24548a'}}];
+  {id:'s_plant',k:'room',n:'화분',p:30},{id:'s_cush',k:'room',n:'남색 방석',p:40},{id:'s_ball',k:'room',n:'축구공',p:80},{id:'s_lamp',k:'room',n:'작은 조명',p:80},
+  {id:'h_navy',k:'hat',n:'남색 모자',p:50,pal:{u:'#4a5a8a',U:'#2f3a5e',H:'#c9993f'}},{id:'h_white',k:'hat',n:'흰 모자',p:50,pal:{u:'#fff8e8',U:'#d6c198',H:'#1f1b18'}},
+  {id:'l_red',k:'lens',n:'주홍 선글라스',p:70,pal:{v:'#c43d1c'}},{id:'l_blue',k:'lens',n:'파란 선글라스',p:70,pal:{v:'#2f6fb0'}},
+  {id:'c_navy',k:'coat',n:'남색 코트',p:100,pal:{t:'#4a5a8a',T:'#2f3a5e'}},{id:'c_ink',k:'coat',n:'먹색 코트',p:100,pal:{t:'#5a524c',T:'#3a3430'}},
+  {id:'c_green',k:'coat',n:'초록 코트',p:150,pal:{t:'#6fae5c',T:'#3f7d45'}},{id:'c_kit',k:'coat',n:'축구 유니폼',p:450,pal:{kit:'stripe',ball:1,t:'#2f6fb0',T:'#24548a',j:'#ffffff',J:'#d6dbe0',c:'#ffffff',z:'#1f2f52',Z:'#16223c',i:'#2f6fb0',I:'#24548a'}}];
 const SLOT={coat:'코트',hat:'모자',lens:'선글라스'}, OB_BONUS=3, OB_DAYS=new Set(DAYS.filter(d=>d.date&&!d.train).map(d=>d.date)), SHOP_OPEN=Date.parse('2026-11-30T15:00:00+09:00');
 const shopOpen=()=>teacher()||Date.now()>=SHOP_OPEN;
 const ownIds=sv=>Array.isArray(sv.own)?[...new Set(sv.own.filter(id=>SHOP.some(x=>x.id===id)))]:[];

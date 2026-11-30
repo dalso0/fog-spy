@@ -1666,10 +1666,9 @@ function bpCard(tab){ if(tab) bpTab=tab; const fresh=hv.hidden; if(fresh){ clear
   const sv=loadSave(), w=wallet(sv), open=shopOpen(), md=moodToday(sv);
   const tabs=`<div class="tabs" role="tablist">${[['bag','가방'],['shop','상점'],['deco','꾸미기']].map(([k,n])=>`<button class="dk${bpTab===k?' on':''}" data-tab="${k}" role="tab" aria-selected="${bpTab===k}">${n}</button>`).join('')}</div>`;
   let body='';
-  if(bpTab==='bag'){ const toys=ownToys().length, last=(()=>{ const cl=sv.clear||{}; let i=-1; DAYS.forEach((d,n)=>{ if(cl[n]&&d.next) i=n; }); return i<0?null:{nl:DAYS[i].nl,next:ordNext(i).map(escH)}; })();
+  if(bpTab==='bag'){ const toys=ownToys().length;
     body=`<div class="wal">${w.left}<small>색 방울</small></div>
     <p class="note">판마다 가장 많이 모은 방울이 지갑에 모여요. 같은 판을 다시 하면 기록을 넘긴 만큼만 더 들어와요. 물건을 사도 순위는 줄지 않아요.</p>
-    ${last?`<div class="order"><div class="eyebrow">${last.nl||'받은 지령'}</div><p><b>「${last.next[0]}」</b> ${last.next[1]}</p></div>`:''}
     <p class="note">말랑이 ${toys}/${TOYS.length}${w.spent?' · 쓴 방울 '+w.spent:''}</p>`; }
   else if(bpTab==='shop'){
     const why=!open?'상점은 11월 30일(월) 오후 3시에 열려요.':!md?'오늘 마음 날씨를 고르고 나면 살 수 있어요. 판을 하나 시작해 보세요.':'';
@@ -1681,7 +1680,7 @@ function bpCard(tab){ if(tab) bpTab=tab; const fresh=hv.hidden; if(fresh){ clear
     const roomChip=it=>{ const on=(sv.deco||[]).includes(it.id); return `<div class="it${on?' on':''}"><canvas data-pic="${it.id}"></canvas><b>${it.n}</b><small>방석 둘레</small><button class="dk" data-room="${it.id}" aria-pressed="${on}">${on?'치우기':'놓기'}</button></div>`; };
     body=mine.length?`<div class="bpl">${Object.keys(SLOT).filter(k=>mine.some(it=>it.k===k)).map(k=>chip(k,null)+mine.filter(it=>it.k===k).map(it=>chip(k,it)).join('')).join('')}${mine.filter(it=>it.k==='room').map(roomChip).join('')}</div>`
       :'<p class="note">아직 산 물건이 없어요. 상점에서 방울로 사면 여기서 늘곰에게 입히거나 방석 둘레에 놓을 수 있어요.</p>'; }
-  hv.innerHTML=`<div class="card bp"><div class="eyebrow">배낭${was?' · 게임은 멈춰 있어요':''}</div>${tabs}${body}<div class="row"><button id="h1">${was?'게임으로 돌아가기':'닫기'}</button></div></div>`;
+  hv.innerHTML=`<div class="card bp"><div class="eyebrow">배낭</div>${tabs}${body}<div class="row"><button id="h1">${was?'게임으로 돌아가기':'닫기'}</button></div></div>`;
   hv.querySelectorAll('canvas[data-pic]').forEach(cv=>{ const id=cv.dataset.pic; if(id.startsWith('base_')){ const k=id.slice(5), pal=lookPal(sv); for(const it of SHOP) if(it.k===k&&it.pal) for(const q in it.pal) delete pal[q];
       cv.width=36; cv.height=28; const c=cv.getContext('2d'); c.drawImage(A.bearLook(pal).idle.c,4,2); } else itemPic(cv,SHOP.find(x=>x.id===id),sv); });
   hv.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ SFX.tick(); bpCard(b.dataset.tab); });

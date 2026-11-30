@@ -85,6 +85,12 @@ const MUNG=[set([
  set([
 '................','......kkkk......','...kkkffffkk....','..kffffffffFkk..','.kffffffffffFFk.','kffkkfffkkfffFFk','kffwkfffwkfffFFk','kfffffffffffFFFk','kffffkkkkffffFFk','.kffffffffffFFk.','.kFFfffffffFFFk.','..kkFFFFFFFFkk..','....kxk..kxk....','....kkk..kkk....'],'mung2')];
 const MUNG_SQ=set(['..kkkkkkkkkkkk..','.kffffffffffFFk.','kffkkfffkkfffFFk','kfffffffffffFFFk','.kFFFFFFFFFFFFk.','..kkkkkkkkkkkk..'],'mungsq');
+
+/* 지직이 (2주차): 화면 잡음 무늬 네모 덩어리. 성난 눈썹, 이빨 같은 잡음 줄. 걷기 두 장, 떨기(빨간 눈), 어질(× 눈). 왼쪽을 봄 */
+const ZIG=[set(['kkkkkkkkkkkkkkkk','kxFxfxFwxFxfxFxk','kFkkxFxfxFxkkfFk','kxfxkkFxFkkxfxFk','kFxwwkxFxkwwxFxk','kxFxkkFxfkkxFxFk','kFxfxFwxFxfxFwxk','kxkwkwkwkwkwkxFk','kFkkkkkkkkkkkxfk','kxFxfxFwxFxfxFxk','kFwxFxfxFwxFxfFk','kkkkkkkkkkkkkkkk','.kxxk....kxxk...','.kkkk....kkkk...'],'zig1'),set(['kkkkkkkkkkkkkkkk','kFxFfFxwFxFfFxFk','kxkkFxFfFxFkkfxk','kFfFkkxFxkkFfFxk','kxFwwkFxFkwwFxFk','kFxFkkxFfkkFxFxk','kxFfFxwFxFfFxwFk','kFkwkwkwkwkwkFxk','kxkkkkkkkkkkkFfk','kFxFfFxwFxFfFxFk','kxwFxFfFxwFxFfxk','kkkkkkkkkkkkkkkk','..kxxk....kxxk..','..kkkk....kkkk..'],'zig2')];
+const ZIG_WARN=[set(['kkkkkkkkkkkkkkkk','kxFxfxFwxFxfxFxk','kFkkxFxfxFxkkfFk','kxfxkkFxFkkxfxFk','kFxrrkxFxkrrxFxk','kxFxkkFxfkkxFxFk','kFxfxFwxFxfxFwxk','kxkwkwkwkwkwkxFk','kFkkkkkkkkkkkxfk','kxFxfxFwxFxfxFxk','kFwxFxfxFwxFxfFk','kkkkkkkkkkkkkkkk','.kxxk....kxxk...','.kkkk....kkkk...'],'zigw1'),set(['kkkkkkkkkkkkkkkk','kFxFfFxwFxFfFxFk','kxkkFxFfFxFkkfxk','kFfFkkxFxkkFfFxk','kxFrrkFxFkrrFxFk','kFxFkkxFfkkFxFxk','kxFfFxwFxFfFxwFk','kFkwkwkwkwkwkFxk','kxkkkkkkkkkkkFfk','kFxFfFxwFxFfFxFk','kxwFxFfFxwFxFfxk','kkkkkkkkkkkkkkkk','.kxxk....kxxk...','.kkkk....kkkk...'],'zigw2')];
+const ZIG_DIZ=set(['kkkkkkkkkkkkkkkk','kxFxfxFwxFxfxFxk','kFxFxFxfxFxFxfFk','kxkxkxFxFkxkxFxk','kFxkxFxFxFxkxFxk','kxkxkxFxfkxkxFxk','kFxfxFwxFxfxFwxk','kxFxkkkkkkFxFxFk','kFxkwxwxwxkxFxfk','kxFxfxFwxFxfxFxk','kFwxFxfxFwxFxfFk','kkkkkkkkkkkkkkkk','.kxxk....kxxk...','.kkkk....kkkk...'],'zigd');
+const ZIG_SQ=set(['kkkkkkkkkkkkkkkk','kxFxfwFxxFwxFxfk','kFxkkkkkkkkkxwFk','kkkkkkkkkkkkkkkk'],'zigsq');
 const BUG=[set(['...kkkk.rr','..kxxxxkrr','.kxxxxxxk.','wkxwxxwxkw','wkxkxxkxkw','.kxxxxxxk.','.kxxkkxxk.','..kxxxxk..','...kkkk...'],'bug'),
  set(['...kkkk.rr','w.kxxxxkrr','wkxxxxxxkw','.kxwxxwxkw','.kxkxxkxk.','.kxxxxxxk.','.kxxkkxxk.','..kxxxxk..','...kkkk...'],'bug2')];
 
@@ -207,5 +213,5 @@ const DECO={
   plant:set(['....kk.kk...','...kglkglk..','..kglgkgGgk.','.kgGlgkgGGk.','.kGgggkggGk.','..kkGgkGgk..','....kGGk....','..kkkkkkkk..','..kdddddDk..','...kddddDk..','...kddddDk..','....kkkkk...'],'plant'),
   ball:set(['..kkkk..','.kwkkwk.','kwwkkwwk','kkwwwwkk','kkwwwwkk','kwwkkwwk','.kwkkwk.','..kkkk..'],'ball'),
   lamp:set(['..kkkkk..','.kyyyyyk.','kyyyyyyyk','kYYYYYYYk','.kkkkkkk.','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','....k....','...kkk...','.kkxxxkk.','.kkkkkkk.'],'lamp')};
-window.ART={bearLook,DECO,LOCKER,BOARD,CDOOR,PIANO,STAND,DRUM,SHELF,CART,SPEAKER,ONAIR,PAL,GPAL,BEAR,BEARR,COAT,CHICK,MUNG,MUNG_SQ,BUG,GROUND,DIRT,BRICK,HARD,CRATE,USED,WALLB,WALLF,PAD,DROP,SHIELD,PIECE,BUSH,TREE,CLOUD,DOOR,RADIO,SCHOOL,grey,cvs};
+window.ART={bearLook,DECO,LOCKER,BOARD,CDOOR,PIANO,STAND,DRUM,SHELF,CART,SPEAKER,ONAIR,PAL,GPAL,BEAR,BEARR,COAT,CHICK,MUNG,MUNG_SQ,ZIG,ZIG_WARN,ZIG_DIZ,ZIG_SQ,BUG,GROUND,DIRT,BRICK,HARD,CRATE,USED,WALLB,WALLF,PAD,DROP,SHIELD,PIECE,BUSH,TREE,CLOUD,DOOR,RADIO,SCHOOL,grey,cvs};
 })();

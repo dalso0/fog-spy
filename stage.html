@@ -215,7 +215,7 @@ body.thin #bb,body.thin #bj{opacity:.45}
   <div id="hv" class="ov" hidden></div>
 </div>
 
-<script src="stage-art.js?v=1127"></script>
+<script src="stage-art.js?v=1130"></script>
 <script src="stage-bg.js?v=1127"></script>   <!-- 2주차 장소 배경(실내 벽·명상 숲) -->
 <script src="stage-music.js?v=1120"></script>
 <script src="stage-wax.js?v=1127"></script>   <!-- ?v= 를 바꾸면 폰이 예전 파일을 붙들고 있지 않고 새로 받는다 -->
@@ -314,7 +314,7 @@ const SFX={
 const grid=new Uint8Array(COLS*ROWS); let boxes={}, bumps={}, padT={};
 const at=(c,r)=>(c<0||c>=COLS)?2:(r<0||r>=ROWS)?0:grid[r*COLS+c];
 const set=(c,r,v)=>{ if(c>=0&&c<COLS&&r>=0&&r<ROWS) grid[r*COLS+c]=v; };
-let coins,pieces,mungs,swarms,curtains,walls,flags,says,items,door,decor,nook,room,bossC,sign,radio,post=null, noises=[], beats=[], beatG={}, hushes=[], mg=null, rings=[], beatLast=-1;
+let coins,pieces,mungs,swarms,curtains,walls,flags,says,items,door,decor,nook,room,bossC,sign,radio,post=null, noises=[], beats=[], beatG={}, hushes=[], mg=null, rings=[], beatLast=-1, zigs=[], zigHint=0;
 /* 주간 보스 「회색 장막」이 뭉치를 내보내는 박자. 겹(hp)마다 한 떼를 내보내는 때(t, 초), 뭉치 빠르기(v), 떼 사이에 쉬는 시간(rest)이 다르다.
    보스가 내보낸 뭉치는 숨 바람을 한 번 막는다. 그래서 떼를 밟거나 넘긴 다음, 장막이 눈을 감고 쉬는 틈에 숨을 끝까지 모아 불어야 장막에 닿는다.
    덜 모은 바람은 보스 뭉치를 날리지 못한다 (숨 버튼을 톡톡 눌러 떼를 다 날리면 넘길 일이 없어져서. 주홍 코트의 짧은 바람은 날린다).
@@ -426,7 +426,7 @@ const LEVELS=[
 },
 // ---- 2주차 (판 번호 6부터. DAYS와 같은 차례)
 // 월: 복도 「숨」. 새 장치는 소음 구름(멈춰서 긴 숨), 통로 방은 프레스 룸(힘 줬다 빼기). 감정 벽은 몸의 느낌 낱말(stage-feel.js w2mon)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,noise,wall,flag,say,stairs,door,nook}=L;
   // 1구간: 소음 구름 익히기
   ground(0,52); say(2,'1주차 요원들 덕분에 안개가 옅어져서 학교 안이 보인다. 오늘은 복도다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(19,27);
@@ -437,7 +437,7 @@ const LEVELS=[
   noise(86,6); coin(96,7); coin(97,6); coin(98,7);
   // 3구간: 감정 벽과 띵띵이
   ground(100,150); flag(101); say(103,'감정 벽이다. 오늘은 몸의 느낌에도 이름을 붙여 봐라 삐약.'); wall(108);
-  swarm(118); brick(125,125,R1); crate(126,R1,'coins'); brick(127,127,R1); mung(130,138); curtain(142); hard(146,148,9); piece(147,7);
+  swarm(118); brick(125,125,R1); crate(126,R1,'coins'); brick(127,127,R1); mung(128,135); zig(137,144); hard(146,148,9); piece(147,7);
   // 4구간: 프레스 룸 통로와 긴 구름
   ground(153,200); flag(154); mung(158,166); nook(170,'press'); coinRow(175,178,10); noise(182,7); stairs(194,4);
   coin(199,5); coin(200,4); coin(201,5);
@@ -446,30 +446,30 @@ const LEVELS=[
   mung(225,233); hard(228,230,9); piece(229,7); noise(237,6); coinRow(245,250,10); door(262);
 },
 // 화: 음악실 「소」. 새 장치는 박자 발판(노랑·파랑이 번갈아 나옴, 1박과 3박에는 둘 다), 통로 방은 마음돌 깎기(숨 한 번에 한 번)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,beat,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,beat,wall,flag,say,stairs,door,nook}=L;
   ground(0,46); say(2,'오늘은 음악실이다. 똑딱 박자에 맞춰 나왔다 사라지는 발판이 있다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(20,28);
   flag(29); say(31,'박자 발판이다. 노랑과 파랑이 번갈아 나온다. 똑딱을 세다가 둘 다 있을 때 건너라 삐약.'); hard(39,41,9); piece(40,7);
   beat(48,51,9,0); beat(54,57,9,1); coinRow(48,51,7); coinRow(54,57,7);
-  ground(59,100); flag(60); crate(64,R1,'coat'); brick(65,66,R1); mung(68,76); curtain(82); pad(88); hard(91,94,6); piece(92,4); mung(94,100);
+  ground(59,100); flag(60); crate(64,R1,'coat'); brick(65,66,R1); mung(68,76); zig(78,86); pad(88); hard(91,94,6); piece(92,4); mung(94,100);
   beat(102,103,10,0); beat(106,107,8,1); beat(110,111,10,0); coinRow(106,107,6);
   ground(115,160); flag(116); wall(124); swarm(134); nook(145,'stone'); coinRow(150,153,10);
   beat(162,163,10,0); beat(165,166,8,1); beat(168,169,6,0); beat(171,172,8,1); beat(174,175,10,0); piece(168,4);
-  ground(178,220); flag(179); mung(183,191); brick(195,199,R1); crate(197,R2,'coins'); mung(195,200,R1); curtain(205); stairs(212,4); coin(217,5); coin(218,5);
+  ground(178,220); flag(179); mung(183,191); brick(195,199,R1); crate(197,R2,'coins'); mung(195,200,R1); zig(203,210); stairs(212,4); coin(217,5); coin(218,5);
   ground(222,281); flag(223); swarm(230); mung(238,246); coinRow(250,255,10); door(264);
 },
 // 수: 도서관 「리」. 새 장치는 쉿 구역(살금살금, 뛰면 쿵), 통로 방은 버터 슬랑이(천천히 눌러 보기)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,hush,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,hush,wall,flag,say,stairs,door,nook}=L;
   ground(0,60); say(2,'도서관이다. 여기서는 발소리도 조심한다 삐약.'); coinRow(6,9,10); crate(12,R1,'coin'); brick(13,14,R1); crate(15,R1,'shield'); mung(18,26);
   hush(33,14); coinRow(36,44,10); hard(51,53,9); piece(52,7); mung(54,60);
   coin(61,7); coin(62,6); coin(63,7);
   ground(64,110); flag(65); crate(69,R1,'coat'); brick(70,71,R1); mung(73,81); wall(86); pad(92); hard(95,98,6); piece(96,4); swarm(104);
   coin(111,7); coin(112,6); coin(113,7);
-  ground(115,166); flag(116); hush(120,18); coinRow(123,135,10); curtain(143); mung(147,155); nook(159,'butter');
+  ground(115,166); flag(116); hush(120,18); coinRow(123,135,10); zig(140,146); mung(149,156); nook(159,'butter');
   coin(167,7); coin(168,6);
   ground(170,215); flag(171); brick(175,179,R1); crate(177,R2,'coins'); mung(175,180,R1); swarm(187); hush(195,12); stairs(209,4);
   coin(214,5); coin(216,6); coin(218,7);
-  ground(220,281); flag(221); mung(225,233); hard(236,238,9); piece(237,7); curtain(243); coinRow(248,253,10); door(264);
+  ground(220,281); flag(221); mung(225,233); hard(236,238,9); piece(237,7); zig(241,251); coinRow(248,253,10); door(264);
 },
 // 목: 주간 보스 「웅웅 확성기」 (방송실). 빨간 불 = 소리 고리를 뛰어넘기, 노란 불 = 멈춰서 숨을 끝까지 모으기. 세 번이면 조용해진다
 (L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,mega}=L;
@@ -555,7 +555,7 @@ function toysOf(sv){ const t=Array.isArray(sv.toys)?sv.toys.filter(k=>typeof k==
 function addToy(k){ const sv=loadSave(), t=toysOf(sv); if(t.includes(k)) return false; t.push(k); sv.toys=t; putSave(sv); return true; }
 function build(){
   grid.fill(0); boxes={}; bumps={}; padT={};
-  coins=[];pieces=[];mungs=[];swarms=[];curtains=[];walls=[];flags=[];says=[];items=[];decor=[]; nook=null; room=null; bossC=null; post=null; noises=[]; beats=[]; beatG={}; hushes=[]; mg=null; rings=[];
+  coins=[];pieces=[];mungs=[];swarms=[];curtains=[];walls=[];flags=[];says=[];items=[];decor=[]; nook=null; room=null; bossC=null; post=null; noises=[]; beats=[]; beatG={}; hushes=[]; mg=null; rings=[]; zigs=[]; zigHint=0;
   const ground=(a,b)=>{ for(let c=a;c<=b;c++) for(let r=GY;r<ROWS;r++) set(c,r,1); };
   const hard=(a,b,r)=>{ for(let c=a;c<=b;c++) set(c,r,2); };
   const brick=(a,b,r)=>{ for(let c=a;c<=b;c++) set(c,r,6); };
@@ -571,11 +571,13 @@ function build(){
   const beat=(a,b,r,g)=>{ for(let c=a;c<=b;c++){ beats.push({c,r,g}); beatG[c+','+r]=g; set(c,r,8); } };   // 박자 발판 (2주차 화): g=0 노랑, g=1 파랑
   const hush=(c,n)=>hushes.push({x:c*T,w:n*T,n:0,done:false,hint:false});   // 쉿 구역 (2주차 수): c칸부터 n칸
   const wall=(c)=>walls.push({x:c*T,w:32,alive:true});
+  // 지직이 (2주차 화·수): a~b칸을 오가다 곰이 같은 줄에 들어오면 부르르 떨고 돌진한다. 양 끝 낮은 턱에 박히면 어질어질해서 그때만 밟힌다
+  const zig=(a,b)=>{ set(a-1,GY-1,2); set(b+1,GY-1,2); zigs.push({x:b*T-16,y:GTOP-14,w:16,h:14,a:a*T,b:(b+1)*T,vx:-18,dir:-1,st:'walk',t:0,cd:.8,alive:true,sq:0,bonk:0}); };
   const flag=(c)=>flags.push({x:c*T,on:false});
   const say=(c,t)=>says.push({x:c*T,t,done:false});
   const stairs=(c,n)=>{ for(let i=0;i<n;i++) for(let h=0;h<=i;h++) set(c+i,11-h,2); };
   const pipeT=(c)=>{ for(let i=0;i<2;i++) for(let r=GY-2;r<GY;r++) set(c+i,r,7); };   // 통로: 2칸×2칸, 밟고 설 수 있다
-  LEVELS[stageNo]({ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,beat,hush,wall,flag,say,stairs,door:c=>{ door={x:c*T,y:GTOP-40,w:32,h:40}; },
+  LEVELS[stageNo]({ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,beat,hush,zig,wall,flag,say,stairs,door:c=>{ door={x:c*T,y:GTOP-40,w:32,h:40}; },
     nook:(c,kind)=>{ nook={x:c*T,kind,t:0,used:false,shut:false,hint:false}; pipeT(c); if(kind==='wax'&&window.WAX) WAX.preload(); if(kind==='butter'&&window.WAX) WAX.preload('butter'); },
     mega:(c)=>{ mg={x:c*T,w:48,alive:true,on:false,ph:'wait',t:0,k:0,hp:3,hits:0,miss:0,hint:0,hr:0,hy:0}; },
     boss:(c)=>{ bossC={x:c*T,w:38,alive:true,hint:0,boss:true,hp:3,tx:c*T,cd:.5,i:0,nap:false,blk:0,wk:0,hits:0,pf:0}; curtains.push(bossC); }});
@@ -753,6 +755,7 @@ function respawn(){ deaths++; P.x=cp.x; P.y=cp.y; P.vx=P.vy=0; P.grey=0; P.coat=
   // 되살아나면 보스의 떼도 처음부터 다시 나온다 (남아 있던 뭉치가 깃발까지 걸어와서 가만히 선 곰을 치지 않게)
   if(bossC&&bossC.alive){ for(const m of mungs) if(m.tmp&&m.alive&&m.sq<=0){ m.alive=false; clouds.push({x:m.x+8,y:m.y+6,a:0}); } bossC.i=0; bossC.cd=.8; bossC.nap=false; bossC.blk=bossC.wk=bossC.hits=0; }
   if(mg&&mg.alive&&mg.on){ mg.ph='red'; mg.t=-1; mg.k=0; rings.length=0; } for(const h of hushes) h.n=0;
+  for(const z of zigs) if(z.alive&&z.sq<=0&&z.st!=='walk'){ z.st='walk'; z.vx=-18; z.cd=1.2; }
   if(++stuck>=3&&!room) offerLift(); }
 function bumpTop(c,r){ for(const m of mungs) if(m.alive&&m.sq<=0&&Math.abs(m.y+m.h-r*T)<3&&m.x+m.w>c*T&&m.x<(c+1)*T) popMung(m,true); }
 function headHit(c,r){ const v=at(c,r), key=c+','+r;
@@ -888,6 +891,26 @@ function step(dt){
     if(!solidT(at(mc,mr))){ m.vy+=620*dt; m.y+=m.vy*dt; if(m.y>WH+30) m.alive=false; }
     else { m.vy=0; m.x+=m.vx*dt; if(m.x<m.a){ if(m.tmp){ m.alive=false; clouds.push({x:m.x+8,y:m.y+6,a:0}); } m.x=m.a;m.vx=Math.abs(m.vx);} if(m.x+m.w>m.b){m.x=m.b-m.w;m.vx=-Math.abs(m.vx);} }
     if(hit(P,m)){ if(vy0>40&&P.y+P.h-m.y<10){ popMung(m); P.vy=K.j?-300:-190; P.jumpHeld=K.j; P.boost=false; freeze=.05; } else hurt(Math.sign(m.x+8-(P.x+6))||1,m.tmp); } }
+  // 지직이: 걷기 → 떨기(0.55초, 빨간 눈) → 돌진 → 턱에 박혀 어질(1.8초). 어질할 때만 밟히고, 그 밖에는 단단해서 튕겨 나간다
+  for(const z of zigs){ if(!z.alive) continue;
+    if(z.sq>0){ z.sq-=dt; if(z.sq<=0){ z.alive=false; clouds.push({x:z.x+8,y:z.y+6,a:0}); } continue; }
+    const near=Math.abs(P.x+6-(z.x+8))<240&&!room;
+    if(near&&!zigHint){ zigHint=1; say('지직이다. 부르르 떨면 곧 돌진한다. 뛰어서 피하고, 턱에 박혀 어질할 때 밟아라 삐약.',6); }
+    if(z.st==='walk'){ z.cd-=dt; z.x+=z.vx*dt;
+      if(z.x<z.a){ z.x=z.a; z.vx=Math.abs(z.vx); } if(z.x+z.w>z.b){ z.x=z.b-z.w; z.vx=-Math.abs(z.vx); }
+      const sameRow=Math.abs(P.y+P.h-(z.y+z.h))<20, inLane=P.x+P.w>z.a-3*T&&P.x<z.b+3*T;
+      if(z.cd<=0&&sameRow&&inLane&&Math.abs(P.x+6-(z.x+8))<170&&P.inv<=0){ z.st='warn'; z.t=.55; z.dir=Math.sign(P.x+6-(z.x+8))||-1; z.vx=z.dir*18; tone(150,.4,'sawtooth',.04,60); } }
+    else if(z.st==='warn'){ z.t-=dt; if(z.t<=0){ z.st='dash'; z.vx=z.dir*235; tone(260,.12,'square',.05,-120); } }
+    else if(z.st==='dash'){ z.x+=z.vx*dt; if(Math.random()<.6) parts.push({x:z.x+(z.dir>0?0:16),y:z.y+10+Math.random()*4,vx:-z.dir*30,vy:-10,t:.25,T0:.25,col:'#9aa2ab',s:2,g:0});
+      if(z.x<=z.a||z.x+z.w>=z.b){ z.x=Math.max(z.a,Math.min(z.b-z.w,z.x)); z.st='dizzy'; z.t=1.8; z.vx=0; shake=Math.max(shake,.12); puff(z.dir>0?z.b:z.a,z.y+6,8,'#c9cfd5',50); tone(90,.16,'square',.06,-30); } }
+    else if(z.st==='dizzy'){ z.t-=dt; if(z.t<=0){ z.st='walk'; z.vx=-z.dir*18; z.cd=1.1; } }
+    if(hit(P,z)){ const top=vy0>40&&P.y+P.h-z.y<10;
+      if(z.st==='dizzy'){ if(top){ z.sq=.32; z.st='gone'; popCoin(z.x+8,z.y,1); popCoin(z.x+4,z.y-4,2); SFX.stomp(); puff(z.x+8,z.y+8,10,'#ffffff',50); P.vy=K.j?-300:-190; P.jumpHeld=K.j; P.boost=false; freeze=.06; note('지직이를 잠재웠다'); }
+        else { P.x+=P.x+6<z.x+8?-1:1; } }
+      else if(top){ P.vy=-230; P.jumpHeld=false; P.boost=false; tone(420,.07,'square',.05); puff(P.x+6,P.y+P.h,4,'#ffffff',30);
+        if(++z.bonk===2&&tNow>zigHint+2){ zigHint=tNow; say('지직이는 단단하다. 턱에 박혀 어질할 때만 밟힌다 삐약.',4.5); }
+        if(z.st==='walk'&&z.cd<=0){ z.st='warn'; z.t=.55; z.dir=Math.sign(P.x+6-(z.x+8))||-1; } }
+      else hurt(Math.sign(z.x+8-(P.x+6))||1); } }
   // 띵띵이
   for(const s of swarms){ if(s.state==='gone') continue;
     let sx=0; for(const b of s.bugs) sx+=b.x; sx/=s.bugs.length;
@@ -1274,6 +1297,11 @@ function draw(){ if(radio) radio.r=null;
       for(let i=0;i<3;i++){ bx.fillStyle='#1f1b18'; bx.fillRect(m-11+i*8,hz-52,7,7); bx.fillStyle=i<c.hp?'#5c6269':'#fff8e8'; bx.fillRect(m-10+i*8,hz-51,5,5); } } }
   // 뭉치, 띵띵이
   for(const m of mungs) if(m.alive){ const x=m.x-cx; if(x<-20||x>W+4) continue; if(m.sq>0) spr(A.MUNG_SQ,x,m.y+8-cy,true); else spr(A.MUNG[Math.floor(tNow*5+m.a)%2],x,m.y-cy,true,m.vx>0); }
+  for(const z of zigs) if(z.alive){ const x=z.x-cx; if(x<-20||x>W+4) continue; const fl=z.dir>0;
+    if(z.sq>0) spr(A.ZIG_SQ,x,z.y+10-cy,true);
+    else if(z.st==='warn'){ spr(A.ZIG_WARN[Math.floor(tNow*16)%2],x+Math.round(Math.sin(tNow*70)*1.5),z.y-cy,true,fl); const ex=Math.round(x+6), ey=Math.round(z.y-cy-12); bx.fillStyle='#1f1b18'; bx.fillRect(ex-1,ey-1,6,11); bx.fillStyle='#d9512c'; bx.fillRect(ex,ey,4,6); bx.fillRect(ex,ey+7,4,2); }
+    else if(z.st==='dizzy'){ spr(A.ZIG_DIZ,x,z.y-cy,true,fl); bx.fillStyle='#f3c744'; for(let i=0;i<3;i++){ const a=tNow*5+i*2.09; bx.fillRect(Math.round(x+7+Math.cos(a)*8),Math.round(z.y-cy-4+Math.sin(a)*2.5),2,2); } }
+    else spr(A.ZIG[Math.floor(tNow*(z.st==='dash'?14:6))%2],x,z.y-cy,true,z.st==='dash'?fl:z.vx>0); }
   for(const s of swarms) if(s.state!=='gone') for(const b of s.bugs) spr(A.BUG[Math.floor(tNow*12+b.ph)%2],b.x-5-cx+(s.state==='alert'?Math.round(Math.sin(tNow*40+b.ph)):0),b.y-5-cy,true);
   // 명상 방석과 숨 고르기 (가부좌한 늘곰, 둘레로 퍼지는 싱잉볼 파장, 곰 말풍선)
   if(cush&&!room){ const x=Math.round(cush.x-cx), y=hz-16; if(x>-40&&x<W+4){ const R=(c,a,b,w,h)=>{ bx.fillStyle=c; bx.fillRect(x+a,y+b,w,h); };
@@ -1919,7 +1947,7 @@ function frame(now){ const d=Math.min(.05,(now-last)/1000); last=now; music(); y
   draw(); requestAnimationFrame(frame); }
 reset(); home(); requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{ last=performance.now(); if(document.hidden) BGM.pause(); });
-window.G={get mg(){return mg;},get hushes(){return hushes;},get rings(){return rings;},megaHit,get cush(){return cush;},get med(){return med;},get radio(){return radio;},get bolt(){return bolt;},boltSoon(){boltNext=tNow;},hold(v){paused=!!v;},get mood(){return mood;},set mood(v){mood=v;},get P(){return P;},lookChanged,K,step,reset,at,T,GY,press(){jBuf=.13;K.j=true;},get curtains(){return curtains;},get mungs(){return mungs;},get swarms(){return swarms;},get deaths(){return deaths;},get running(){return running;},get door(){return door;},get rot(){return rot;},get room(){return room;},get nook(){return nook;},get boss(){return bossC;},get walls(){return walls;},get AC(){return AC;},get warp(){return warp;},get stageNo(){return stageNo;},get lift(){return lift;},get stuck(){return stuck;},get flags(){return flags;},get cp(){return cp;},get cam(){return cam;},get maxX(){return maxX;},get camY(){return camY;},get W(){return W;},get H(){return H;},die(){respawn();},get bub(){return bubble&&{t:bubble.t,a:bubA};},get held(){return held;},get topR(){return topR;},get gusts(){return gusts;},get sign(){return sign;},get radio(){return radio;},say,get bubL(){return bubble&&bubble.lines?{n:bubble.lines.length,fs:bubble.fs,bw:bubble.bw,t:bubble.t}:null;},toHQ,get note(){return msg&&msg.until>tNow?msg.t:'';},
+window.G={get mg(){return mg;},get hushes(){return hushes;},get rings(){return rings;},megaHit,get cush(){return cush;},get med(){return med;},get radio(){return radio;},get bolt(){return bolt;},boltSoon(){boltNext=tNow;},hold(v){paused=!!v;},get mood(){return mood;},set mood(v){mood=v;},get P(){return P;},lookChanged,K,step,reset,at,T,GY,press(){jBuf=.13;K.j=true;},get curtains(){return curtains;},get mungs(){return mungs;},get zigs(){return zigs;},get swarms(){return swarms;},get deaths(){return deaths;},get running(){return running;},get door(){return door;},get rot(){return rot;},get room(){return room;},get nook(){return nook;},get boss(){return bossC;},get walls(){return walls;},get AC(){return AC;},get warp(){return warp;},get stageNo(){return stageNo;},get lift(){return lift;},get stuck(){return stuck;},get flags(){return flags;},get cp(){return cp;},get cam(){return cam;},get maxX(){return maxX;},get camY(){return camY;},get W(){return W;},get H(){return H;},die(){respawn();},get bub(){return bubble&&{t:bubble.t,a:bubA};},get held(){return held;},get topR(){return topR;},get gusts(){return gusts;},get sign(){return sign;},get radio(){return radio;},say,get bubL(){return bubble&&bubble.lines?{n:bubble.lines.length,fs:bubble.fs,bw:bubble.bw,t:bubble.t}:null;},toHQ,get note(){return msg&&msg.until>tNow?msg.t:'';},
   get post(){return post;},
   go(n){stageNo=n||0;bonus=true;mood='sun';reset();play();}};
 })();

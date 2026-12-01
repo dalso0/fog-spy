@@ -454,24 +454,24 @@ const LEVELS=[
   mung(225,233); hard(228,230,9); piece(229,7); noise(237,6); coinRow(245,250,10); door(262);
 },
 // 화: 음악실 「소」. 새 장치는 박자 발판(노랑·파랑이 번갈아 나옴, 1박과 3박에는 둘 다), 통로 방은 마음돌 깎기(숨 한 번에 한 번)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,beat,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,beat,wall,flag,say,stairs,door,nook,mon}=L;
   ground(0,46); say(2,'오늘은 음악실이다. 똑딱 박자에 맞춰 나왔다 사라지는 발판이 있다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(20,28);
   flag(29); say(31,'박자 발판이다. 노랑과 파랑이 번갈아 나온다. 똑딱을 세다가 둘 다 있을 때 건너라 삐약.'); hard(39,41,9); piece(40,7);
   beat(48,51,9,0); beat(54,57,9,1); coinRow(48,51,7); coinRow(54,57,7);
   ground(59,100); flag(60); crate(64,R1,'coat'); brick(65,66,R1); mung(68,76); zig(78,86); pad(88); hard(91,94,6); piece(92,4); mung(94,100);
   beat(102,103,10,0); beat(106,107,8,1); beat(110,111,10,0); coinRow(106,107,6);
-  ground(115,160); flag(116); wall(124); swarm(134); nook(145,'stone'); coinRow(150,153,10);
+  ground(115,160); flag(116); wall(124); swarm(134); nook(145,'stone'); coinRow(150,153,10); mon('dugun',154,{a:150,b:159});   // 마음 괴물 미리 보기 (2026-12-01 선생님 요청: 2주차 남은 판에 한두 마리씩)
   beat(162,163,10,0); beat(165,166,8,1); beat(168,169,6,0); beat(171,172,8,1); beat(174,175,10,0); piece(168,4);
   ground(178,220); flag(179); mung(183,191); brick(195,199,R1); crate(197,R2,'coins'); mung(195,200,R1); zig(203,210); stairs(212,4); coin(217,5); coin(218,5);
   ground(222,281); flag(223); swarm(230); mung(238,246); coinRow(250,255,10); door(264);
 },
 // 수: 도서관 「리」. 새 장치는 쉿 구역(살금살금, 뛰면 쿵), 통로 방은 버터 슬랑이(천천히 눌러 보기)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,hush,wall,flag,say,stairs,door,nook}=L;
-  ground(0,60); say(2,'도서관이다. 여기서는 발소리도 조심한다 삐약.'); coinRow(6,9,10); crate(12,R1,'coin'); brick(13,14,R1); crate(15,R1,'shield'); mung(18,26);
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,zig,hush,wall,flag,say,stairs,door,nook,mon}=L;
+  ground(0,60); say(2,'도서관이다. 여기서는 발소리도 조심한다 삐약.'); coinRow(6,9,10); crate(12,R1,'coin'); brick(13,14,R1); crate(15,R1,'shield'); mung(18,26); mon('chul',29);
   hush(33,14); coinRow(36,44,10); hard(51,53,9); piece(52,7); mung(54,60);
   coin(61,7); coin(62,6); coin(63,7);
-  ground(64,110); flag(65); crate(69,R1,'coat'); brick(70,71,R1); mung(73,81); wall(86); pad(92); hard(95,98,6); piece(96,4); swarm(104);
+  ground(64,110); flag(65); crate(69,R1,'coat'); brick(70,71,R1); mon('wagle',79,{bowl:75}); wall(86); pad(92); hard(95,98,6); piece(96,4); swarm(104);
   coin(111,7); coin(112,6); coin(113,7);
   ground(115,166); flag(116); hush(120,18); coinRow(123,135,10); zig(140,146); mung(149,156); nook(159,'butter');
   coin(167,7); coin(168,6);
@@ -480,23 +480,23 @@ const LEVELS=[
   ground(220,281); flag(221); mung(225,233); hard(236,238,9); piece(237,7); zig(241,251); coinRow(248,253,10); door(264);
 },
 // 목: 주간 보스 「웅웅 확성기」 (방송실). 빨간 불 = 소리 고리를 뛰어넘기, 노란 불 = 멈춰서 숨을 끝까지 모으기. 세 번이면 조용해진다
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,mega}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,mega,mon}=L;
   ground(0,130); say(2,'주간 보스 「웅웅 확성기」다. 빨간 불이면 소리 고리를 뛰어넘고, 노란 불이면 멈춰서 숨을 끝까지 모아라 삐약.');
   coinRow(6,9,10); crate(12,R1,'shield'); brick(13,14,R1); crate(15,R1,'coat'); mung(19,27); piece(23,6);
   flag(31); noise(36,5); hard(45,47,9); piece(46,7); flag(51); wall(56); hard(61,63,9); piece(62,7);
-  flag(68); mega(84); coinRow(93,99,10); door(104);
+  mon('bung',66); flag(70); mega(84); coinRow(93,99,10); door(104);
 },
 // 금: 명상 숲. 쉬어 가는 판. 통로 방은 안개 정화실(4초 들이쉬고, 4초 멈추고, 6초 내쉬기를 두 번)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,curtain,noise,wall,flag,say,stairs,door,nook,mon}=L;
   ground(0,64); say(2,'명상 숲이다. 오늘은 쉬어 가는 판이다. 천천히 걸으며 색 방울을 모아라 삐약.');
   coinRow(6,12,10); crate(15,R1,'coins'); crate(17,R1,'coat'); coinRow(20,26,10); pad(30); hard(33,37,6); coinRow(33,37,4); piece(35,3);
   mung(42,52); coinRow(44,50,10); stairs(58,4); coin(65,5); coin(66,5); coin(67,6);
   ground(69,120); flag(70); nook(76,'breath'); crate(83,R1,'coins'); brick(84,85,R1); crate(86,R1,'shield'); coinRow(90,96,10); noise(100,5);
   pad(108); hard(111,115,5); coinRow(111,115,3); piece(113,3);
   hard(123,125,10); coinRow(123,125,8); hard(128,130,9); coinRow(128,130,7); hard(133,135,10); coinRow(133,135,8);
-  ground(138,192); flag(139); coinRow(142,150,10); brick(153,157,R1); crate(155,R2,'coins'); mung(160,170);
+  ground(138,192); flag(139); coinRow(142,150,10); mon('joma',144,{b:151}); brick(153,157,R1); crate(155,R2,'coins'); mung(160,170);
   pad(174); hard(177,180,6); piece(178,4); coinRow(177,180,4); stairs(185,4); coin(193,6); coin(194,5); coin(195,6);
-  ground(196,281); flag(198); coinRow(202,212,10); crate(216,R1,'coat'); mung(220,230); coinRow(234,240,10); wall(243); door(248);
+  ground(196,281); flag(198); coinRow(202,212,10); crate(216,R1,'coat'); mon('ppeot',228,{a:218}); coinRow(234,240,10); wall(243); door(248);
 },
 // ---- 3주차 「문 앞의 주」: 학교 밖 골목. 안정 카드의 마음 괴물이 길에 나와 있다. 괴물은 길을 막지 않고, 다독이면 길이 된다
 // 월: 교문 앞 「한」. 붕붕이(밟기 → 둥실 뛰기), 허겁이(걸음 맞추기 → 방울 끌어당기기), 두근이(곁에서 긴 숨 → 방울 다리)
@@ -805,7 +805,7 @@ function say(t,dur=4.6,min=1.6){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur
 function note(t){ msg={t,until:tNow+1.7}; }
 /* 2주차 판 방울 상한 (2026-11-30 선생님 결정: 1주차 기록은 그대로 두고 2주차 판만). 판에 놓인 방울을 다 모으고 방석 숨 3개를 더한 수에 조금 여유를 둔 값.
    상한에 닿으면 판 안에서 더 세지 않고 위쪽 방울 칸에 「최대」를 붙인다. 1주차 판과 훈련장은 상한이 없다(지갑에서는 예전처럼 판마다 300까지) */
-const COIN_CAP={6:75,7:70,8:85,9:32,10:125,11:165,12:120,13:115}, capOf=i=>COIN_CAP[i]??Infinity, addCoin=()=>{ if(P.coins<capOf(stageNo)) P.coins++; };
+const COIN_CAP={6:75,7:80,8:100,9:34,10:135,11:165,12:120,13:115}, capOf=i=>COIN_CAP[i]??Infinity, addCoin=()=>{ if(P.coins<capOf(stageNo)) P.coins++; };
 function popCoin(x,y,h){ addCoin(); coinAt=tNow; parts.push({pop:true,x:x-4,y:y-10,vx:0,vy:-175,t:.42,T0:.42,h:(h||0)%4,g:520}); SFX.coin(); }
 const MON_SAY={bung:'붕 뜬 마음 붕붕이다. 지나가도 되고, 위에서 밟으면 높이 튄다 삐약.',dugun:'두근두근 두근이다. 뛰어넘어도 되고, 곁에서 숨을 끝까지 모았다 내쉬어도 된다 삐약.',heo:'급한 마음 허겁이다. 방울을 먼저 먹으러 달린다. 바로 옆에서 걸음을 맞춰 봐라 삐약.'};
 const W3=()=>wkOf(stageNo)===3, mkey={l:false,r:false};
@@ -1019,7 +1019,7 @@ function step(dt){
     if(m.k==='bung'){ const ty=m.calm?GTOP-24:GTOP-58+Math.sin(tNow*2.2+m.x)*5; m.y+=(ty-m.y)*Math.min(1,dt*6);
       if(top){ bounce(-360); if(!m.calm) monCalm(m); } }
     else if(m.k==='dugun'){ m.beat+=dt*(m.calm?1.2:4.5);
-      if(!m.calm){ m.x+=m.vx*dt; if(m.x<m.a){ m.x=m.a; m.vx=26; } if(m.x+m.w>m.b){ m.x=m.b-m.w; m.vx=-26; } }
+      if(!m.calm&&!(P.charging&&Math.abs(d)<150)){ m.x+=m.vx*dt; if(m.x<m.a){ m.x=m.a; m.vx=26; } if(m.x+m.w>m.b){ m.x=m.b-m.w; m.vx=-26; } }   // 곁에서 숨을 모으는 동안은 멈춰서 기다린다 (밀려서 숨이 끊기지 않게)
       if(top) bounce(m.calm?-380:-260); else if(over&&!m.calm) monKnock(d<0?-1:1); }
     else if(m.k==='heo'){
       if(m.st==='wait'){ if(d>-120) m.st='run'; }

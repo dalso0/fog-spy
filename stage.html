@@ -801,7 +801,8 @@ function medStep(dt){ playT-=dt; med.t+=dt;
     const sv=loadSave(), first=sv.cush!==today();
     if(first&&!teacher()){ sv.cush=today(); putSave(sv); }
     if(first){ for(let i=0;i<3;i++) popCoin(P.x+6+(i-1)*9,P.y-16,i+1); note('숨 고르기 끝. 색 방울 3개'); } else note('숨 고르기 끝'); } }
-function say(t,dur=4.6,min=1.6,pat=false){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); if(pat) bq.unshift({t,dur,min,pat}); else bq.push({t,dur,min,pat}); if(bq.length>2){ const i=bq.findIndex(q=>!q.pat); bq.splice(i<0?0:i,1); } }   // pat: 괴물 안내. 줄 맨 앞에 서서 떠 있던 말을 밀어낸다(일반 말은 0.6초, 다른 괴물 안내는 2.5초 뒤). 밀린 말은 바로 뒤에 다시 나온다. 일반 말에는 4초 버틴다
+const upTo=b=>b.x==null?P.x+10*T:b.pat?b.x+2*T:b.x+10*T;   // 괴물 안내는 그 괴물을 지나면, 길 안내는 말이 나온 곳에서 10칸 지나면 다시 띄우지 않는다
+function say(t,dur=4.6,min=1.6,pat=false,x=null){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); if(pat) bq.unshift({t,dur,min,pat,x}); else bq.push({t,dur,min,pat,x}); if(bq.length>2){ const i=bq.findIndex(q=>!q.pat); bq.splice(i<0?0:i,1); } }   // pat: 괴물 안내. 줄 맨 앞에 서서 떠 있던 말을 밀어낸다(일반 말은 0.6초, 다른 괴물 안내는 2.5초 뒤). 밀린 말은 바로 뒤에 다시 나온다. 일반 말에는 4초 버틴다
 function note(t){ msg={t,until:tNow+1.7}; }
 /* 2주차 판 방울 상한 (2026-11-30 선생님 결정: 1주차 기록은 그대로 두고 2주차 판만). 판에 놓인 방울을 다 모으고 방석 숨 3개를 더한 수에 조금 여유를 둔 값.
    상한에 닿으면 판 안에서 더 세지 않고 위쪽 방울 칸에 「최대」를 붙인다. 1주차 판과 훈련장은 상한이 없다(지갑에서는 예전처럼 판마다 300까지) */
@@ -972,10 +973,14 @@ function step(dt){
       else { P.shield=1; note('색 방패를 얻었다'); } } }
   // 깃발, 말풍선
   if(!room) for(const f of flags) if(!f.on&&P.x>f.x){ f.on=true; cp={x:f.x,y:GTOP-P.h}; stuck=0; if(bossC) bossC.blk=bossC.wk=bossC.hits=0; note('깃발! 여기서 이어 한다'); puff(f.x+8,GTOP-30,14,'#d9512c',60); SFX.flag(); nowCheck(); }
-  if(!room&&tNow>=sayHold) for(const s of says) if(!s.done&&P.x>s.x){ s.done=true; say(s.t); }
+  if(!room&&tNow>=sayHold) for(const s of says) if(!s.done&&P.x>s.x){ s.done=true; say(s.t,4.6,1.6,false,s.x); }
   // 말풍선은 한 번 뜨면 적어도 1.6초는(표어는 1초) 그대로 두고, 다음 말은 그 뒤에 한 번에 바꾼다
   if(bubble&&tNow>=bubble.until) bubble=null;
-  if(bq.length&&(!bubble||tNow-bubble.t0>=(bq[0].pat?(bubble.pat?2.5:Math.min(bubble.min,.6)):bubble.min))){ if(bubble&&bq[0].pat&&bubble.until-tNow>1) bq.splice(1,0,{t:bubble.t,dur:Math.max(2.5,bubble.until-tNow),min:bubble.min}); const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min,pat:n.pat}; }
+  bq=bq.filter(q=>!q.upto||P.x<q.upto);   // 다시 띄우려던 말이 가리키던 곳을 이미 지났으면 버린다
+  if(bq.length&&(!bubble||tNow-bubble.t0>=(bq[0].pat?(bubble.pat?2.5:Math.min(bubble.min,.6)):bubble.min))){
+    // 괴물 안내에 밀린 말은 한 번만, 판 첫 인사가 아니고, 아직 그 자리를 지나지 않았을 때만 다시 띄운다 (upTo)
+    if(bubble&&bq[0].pat&&bubble.until-tNow>1&&!bubble.re&&!(bubble.x!=null&&bubble.x<=4*T)) bq.splice(1,0,{t:bubble.t,dur:Math.max(2.5,bubble.until-tNow),min:bubble.min,pat:bubble.pat,x:bubble.x,re:true,upto:upTo(bubble)});
+    const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min,pat:n.pat,x:n.x,re:n.re}; }
   // 뭉치. 보스 장막은 곰이 가까이 오면 박자(WAVES)에 맞춰 뭉치를 떼로 내보내고, 한 떼를 다 내보내면 눈을 감고 쉰다
   if(bossC&&bossC.alive){ const b=bossC, wv=WAVES[b.hp];
     if(b.x<b.tx) b.x=Math.min(b.tx,b.x+120*dt);
@@ -1014,7 +1019,7 @@ function step(dt){
   // 마음 괴물: 닿아도 물들지 않고 살짝 밀릴 뿐이다. 위에서 밟으면 튀어 오른다
   if(!room) for(const m of mons){ const mx=m.x+11, d=P.x+6-mx;
     if(!m.seen&&Math.abs(d)<170) m.seen=true;
-    if(!m.told&&Math.abs(d)<230){ m.told=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],7,4,true); } }   // 안내는 조금 더 멀리서
+    if(!m.told&&Math.abs(d)<230){ m.told=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],7,4,true,m.x); } }   // 안내는 조금 더 멀리서
     const bx0={x:m.x+3,y:m.y+2,w:16,h:m.h-2}, over=hit(P,bx0), top=over&&vy0>40&&P.y+P.h-bx0.y<12;
     const bounce=v=>{ P.y=bx0.y-P.h; P.vy=v; P.boost=true; P.jumpHeld=false; P.glide=false; P.dj=false; SFX.pad(); puff(mx,bx0.y,6,'#ffffff',45); };
     if(m.k==='bung'){ const ty=m.calm?GTOP-24:GTOP-58+Math.sin(tNow*2.2+m.x)*5; m.y+=(ty-m.y)*Math.min(1,dt*6);
@@ -1672,7 +1677,7 @@ function nowCheck(){ const d=DAYS[stageNo], o=ordNow(stageNo); if(!o||d.boss||d.
   if(!teacher()){ sv.obs=today(); putSave(sv); }
   midCard(o); }
 // 지령 카드가 뜰 때 읽던 말풍선이 있으면 카드를 닫은 뒤 확인 말 다음에 한 번 더 보여 준다(설명이 밀려 사라지지 않게)
-function midCard(o){ const keep=bubble&&bubble.until-tNow>1.2?{t:bubble.t,d:Math.max(4,bubble.until-bubble.t0)}:null; bubble=null; const back=()=>{ if(keep) say(keep.t,keep.d); };
+function midCard(o){ const keep=bubble&&bubble.until-tNow>1.2?{t:bubble.t,d:Math.max(4,bubble.until-bubble.t0),pat:bubble.pat,x:bubble.x}:null; bubble=null; const back=()=>{ if(keep&&P.x<upTo(keep)){ say(keep.t,keep.d,keep.pat?4:1.6,keep.pat,keep.x); const q=bq.find(q=>q.t===keep.t); if(q){ q.re=true; q.upto=upTo(keep); } } };   // 괴물 안내 표시도 그대로 돌려준다
   card(`<div class="eyebrow">작전 중 10초 지령</div><h2>「${escH(o[0])}」</h2><p>${escH(o[1])}</p>
   <div class="row"><button id="o1" disabled>했다 · 3</button><button id="o2" class="dk">건너뛰기</button></div>`);
   try{ document.activeElement.blur(); }catch(e){}   // 누르고 있던 점프 키가 카드 버튼을 누르지 않게

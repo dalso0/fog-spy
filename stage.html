@@ -635,7 +635,7 @@ function build(){
     if(k==='kkori'){ m.a=(o.a??c-4)*T; m.b=(o.b??c+6)*T; m.vx=-40; m.br=o.br; for(let i=0;i<5;i++) coins.push({x:m.x+11,y:m.y+12,got:false,h:i%4,mo:m,ang:i/5*6.283}); }
     if(k==='chul'){ m.hid=true; m.alt=0; m.last=''; m.lt=0; }
     if(k==='ppeot'){ m.a=(o.a??c-6)*T; m.b=m.x; m.vx=0; m.n=0; }
-    if(k==='hwa'){ m.fires=(o.fires||[c-4,c-2,c+3,c+5]).map((fc,i)=>({x:fc*T,ph:i%2*1.1,on:false})); }
+    if(k==='hwa'){ m.fires=(o.fires||[c-4,c-2,c+3,c+5]).map((fc,i)=>({x:fc*T,ph:(i<2?0:1.1),on:false})); }
     mons.push(m); };
   const flag=(c)=>flags.push({x:c*T,on:false});
   const say=(c,t)=>says.push({x:c*T,t,done:false});
@@ -801,7 +801,7 @@ function medStep(dt){ playT-=dt; med.t+=dt;
     const sv=loadSave(), first=sv.cush!==today();
     if(first&&!teacher()){ sv.cush=today(); putSave(sv); }
     if(first){ for(let i=0;i<3;i++) popCoin(P.x+6+(i-1)*9,P.y-16,i+1); note('숨 고르기 끝. 색 방울 3개'); } else note('숨 고르기 끝'); } }
-function say(t,dur=4.6,min=1.6){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); bq.push({t,dur,min}); if(bq.length>2) bq.shift(); }
+function say(t,dur=4.6,min=1.6,pat=false){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); bq.push({t,dur,min,pat}); if(bq.length>2){ const i=bq.findIndex(q=>!q.pat); bq.splice(i<0?0:i,1); } }   // pat: 괴물 안내. 앞 말을 4초는 보여 준 뒤 나오고, 자기도 4초는 버틴다
 function note(t){ msg={t,until:tNow+1.7}; }
 /* 2주차 판 방울 상한 (2026-11-30 선생님 결정: 1주차 기록은 그대로 두고 2주차 판만). 판에 놓인 방울을 다 모으고 방석 숨 3개를 더한 수에 조금 여유를 둔 값.
    상한에 닿으면 판 안에서 더 세지 않고 위쪽 방울 칸에 「최대」를 붙인다. 1주차 판과 훈련장은 상한이 없다(지갑에서는 예전처럼 판마다 300까지) */
@@ -811,8 +811,8 @@ const MON_SAY={bung:'붕 뜬 마음 붕붕이다. 지나가도 되고, 위에서
 const W3=()=>wkOf(stageNo)===3, mkey={l:false,r:false};
 Object.assign(MON_SAY,{joma:'조마조마 조마다. 다가가면 달아난다. 멈춰서 숨을 끝까지 모았다 내쉬어 봐라 삐약.',anjeol:'불안한 안절이다. 그냥 뛰어넘어도 되고, 곁에서 숨 버튼을 꾹 쥐고 있어도 된다 삐약.',
   wagle:'머리가 복잡한 와글이다. 근처 상자를 머리로 쳐서 소리 하나를 끝까지 들려줘 봐라 삐약.',ulkeok:'울컥이다. 무슨 기분인지 모른다. 위 상자 셋 가운데 하나를 쳐서 이름을 붙여 줘라 삐약.',
-  kkori:'꼬리 무는 생각, 꼬리물이다. 둘레를 도는 방울 다섯 개를 다 모으면 멈춘다 삐약.',chul:'놀란 철렁이다. 곁에서 ◀ ▶를 번갈아 천천히 톡톡 눌러 토닥여 봐라 삐약.',
-  ppeot:'굳은 몸 뻣뻣이다. 숨을 꾹 모았다가 툭 놓기를 두 번 해 봐라 삐약.',hwa:'확 오르는 화, 화르르다. 불길은 박자를 보고 지나가도 되고, 뛰어서 공중에서 숨을 누르면 쿵 내려앉는다 삐약.'});
+  kkori:'꼬리 무는 생각, 꼬리물이다. 둘레를 도는 방울 다섯 개를 다 모으면 멈춘다 삐약.',chul:'저 덤불 속에 놀란 철렁이가 숨어 있다. 다가가 나오면 곁에서 ◀ ▶를 번갈아 천천히 톡톡 눌러 토닥여 봐라 삐약.',
+  ppeot:'굳은 몸 뻣뻣이다. 숨을 꾹 모았다가 툭 놓기를 두 번 해 봐라 삐약.',hwa:'확 오르는 화, 화르르다. 불길은 박자를 보고 지나가도 되고, 화르르 곁에서 뛰어 공중에서 숨을 누르면 쿵 내려앉는다 삐약.'});
 function monBreath(ch){ for(const m of mons){ if(m.calm||Math.abs(P.x+6-(m.x+11))>150) continue;
   if(ch>=1&&(m.k==='dugun'||m.k==='joma')) monCalm(m);
   else if(m.k==='ppeot'&&ch>=.5){ m.n++; puff(m.x+11,m.y+4,6,'#c9cfd5',60); if(m.n>=2) monCalm(m); else note('뻣뻣이 어깨가 조금 내려갔다. 한 번 더'); } } }
@@ -901,7 +901,7 @@ function step(dt){
     if(bi!==beatLast){ beatLast=bi; if(beats.some(b=>Math.abs(b.c*T-P.x)<300)) tone(bi%4===0?880:660,.05,'square',.03); } }
   // 주홍 코트를 입었으면 숨 버튼을 톡 눌러 짧은 바람을 쏜다 (길게 누르면 평소처럼 모은다)
   P.puffCd-=dt; P.bHold=K.b?P.bHold+dt:0;
-  if(W3()&&K.b&&!prevB&&!P.ground&&!P.slam&&P.airT>.06&&!room){ P.slam=true; P.vx=0; P.vy=VY_MAX; P.glide=false; P.jumpHeld=false; tone(520,.08,'square',.04,-300); }   // 화르르 판의 착지법: 공중에서 숨 = 쿵 내려앉기
+  if(W3()&&K.b&&!prevB&&!P.ground&&!P.slam&&P.airT>.06&&!room&&mons.some(m=>m.k==='hwa'&&!m.calm&&Math.abs(m.x+11-P.x-6)<160)){ P.slam=true; P.vx=0; P.vy=VY_MAX; P.glide=false; P.jumpHeld=false; tone(520,.08,'square',.04,-300); }   // 화르르 곁(160px 안)에서만: 공중에서 숨 = 쿵 내려앉기. 다른 곳에서는 숨이 예전처럼 코트 바람
   if(K.b&&!prevB&&P.coat&&P.puffCd<=0&&!P.slam){ gusts.push({x:P.x+6+P.face*8,y:P.y+9,dir:P.face,left:84,pow:.3,puff:true}); P.puffCd=.38; SFX.gust(.3); } prevB=K.b;
   // 숨 모으기
   const wantB=K.b&&P.ground&&(!P.coat||P.bHold>.16)&&!(room&&(room.kind==='stone'||room.kind==='breath'));
@@ -975,7 +975,7 @@ function step(dt){
   if(!room&&tNow>=sayHold) for(const s of says) if(!s.done&&P.x>s.x){ s.done=true; say(s.t); }
   // 말풍선은 한 번 뜨면 적어도 1.6초는(표어는 1초) 그대로 두고, 다음 말은 그 뒤에 한 번에 바꾼다
   if(bubble&&tNow>=bubble.until) bubble=null;
-  if(bq.length&&(!bubble||tNow-bubble.t0>=bubble.min)){ const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min}; }
+  if(bq.length&&(!bubble||tNow-bubble.t0>=(bq[0].pat?Math.max(bubble.min,4):bubble.min))){ const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min}; }
   // 뭉치. 보스 장막은 곰이 가까이 오면 박자(WAVES)에 맞춰 뭉치를 떼로 내보내고, 한 떼를 다 내보내면 눈을 감고 쉰다
   if(bossC&&bossC.alive){ const b=bossC, wv=WAVES[b.hp];
     if(b.x<b.tx) b.x=Math.min(b.tx,b.x+120*dt);
@@ -1013,7 +1013,7 @@ function step(dt){
       else hurt(Math.sign(z.x+8-(P.x+6))||1); } }
   // 마음 괴물: 닿아도 물들지 않고 살짝 밀릴 뿐이다. 위에서 밟으면 튀어 오른다
   if(!room) for(const m of mons){ const mx=m.x+11, d=P.x+6-mx;
-    if(!m.seen&&Math.abs(d)<170){ m.seen=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],6); } }
+    if(!m.seen&&Math.abs(d)<170){ m.seen=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],7,4,true); } }
     const bx0={x:m.x+3,y:m.y+2,w:16,h:m.h-2}, over=hit(P,bx0), top=over&&vy0>40&&P.y+P.h-bx0.y<12;
     const bounce=v=>{ P.y=bx0.y-P.h; P.vy=v; P.boost=true; P.jumpHeld=false; P.glide=false; P.dj=false; SFX.pad(); puff(mx,bx0.y,6,'#ffffff',45); };
     if(m.k==='bung'){ const ty=m.calm?GTOP-24:GTOP-58+Math.sin(tNow*2.2+m.x)*5; m.y+=(ty-m.y)*Math.min(1,dt*6);
@@ -1036,11 +1036,11 @@ function step(dt){
     else if(m.k==='kkori'){ if(!m.calm){ m.x+=m.vx*dt; if(m.x<m.a){ m.x=m.a; m.vx=40; } if(m.x+m.w>m.b){ m.x=m.b-m.w; m.vx=-40; }
         let left=0; for(const c of coins) if(c.mo===m){ if(!c.got){ left++; c.ang+=dt*2.2*(m.vx>0?1:-1); c.x=m.x+11+Math.cos(c.ang)*17; c.y=m.y+10+Math.sin(c.ang)*15; } } m.left=left; if(left===0) monCalm(m); }
       if(top) bounce(m.calm?-380:-280); else if(over&&!m.calm) monKnock(d<0?-1:1); }
-    else if(m.k==='chul'){ if(m.hid&&Math.abs(d)<80){ m.hid=false; m.jolt=.5; tone(700,.06,'square',.03,200); }
+    else if(m.k==='chul'){ if(m.hid&&Math.abs(d)<80){ m.hid=false; m.jolt=.5; tone(440,.1,'sine',.025,90); }
       if(m.jolt>0) m.jolt-=dt;
       if(!m.hid&&!m.calm&&Math.abs(d)<100&&P.ground){ const e=K.l&&!mkey.l?'l':K.r&&!mkey.r?'r':''; if(e){ if(e!==m.last&&tNow-m.lt<1.4){ m.alt++; puff(m.x+11,m.y+12,2,'#ffffff',30); } else if(e===m.last) m.alt=Math.max(0,m.alt-1); m.last=e; m.lt=tNow; if(m.alt>=6) monCalm(m); } }
       if(top&&!m.hid) bounce(-260); }
-    else if(m.k==='ppeot'){ if(!m.calm&&m.seen){ m.x+=-16*dt; if(m.x<m.a){ m.x=m.a; } } if(top) bounce(m.calm?-400:-280); else if(over&&!m.calm) monKnock(d<0?-1:1); }
+    else if(m.k==='ppeot'){ if(!m.calm&&m.seen&&!(P.charging&&Math.abs(d)<150)){ m.x+=-16*dt; if(m.x<m.a){ m.x=m.a; } } if(top) bounce(m.calm?-400:-280); else if(over&&!m.calm) monKnock(d<0?-1:1); }
     else if(m.k==='hwa'){ for(const f of m.fires){ f.on=!m.calm&&((tNow+f.ph)%2.2)<1.1; if(f.on&&P.x+P.w>f.x+3&&P.x<f.x+13&&P.y+P.h>GTOP-16) monKnock(P.x+6<f.x+8?-1:1); }
       if(top) bounce(-260); else if(over&&!m.calm) monKnock(d<0?-1:1); } }
   mkey.l=K.l; mkey.r=K.r;
@@ -1390,7 +1390,11 @@ function draw(){ if(radio) radio.r=null;
       if(v===1||v===5){ const up=at(c,r-1); s=(up===1||up===5)?(FL?FL.fill:A.DIRT):(FL?FL.top:A.GROUND); }
       else { const key=c+','+r, b=bumps[key]; if(b!==undefined){ const e=(tNow-b)/.16; if(e<1) sy-=Math.round(Math.sin(e*Math.PI)*5); else delete bumps[key]; }
         s=v===2?A.HARD:v===3?A.CRATE[[0,0,0,0,1,2,1,0][Math.floor(tNow*9+c)%8]]:v===4?A.USED:A.BRICK; }
-      bx.drawImage(col?s.c:s.g,sx,sy); } }
+      bx.drawImage(col?s.c:s.g,sx,sy);
+      if(v===3){ const bw=boxes[c+','+r]; if(bw&&(bw.what==='bowl'||bw.what==='word')){ bx.fillStyle='#1f1b18'; bx.fillRect(sx+2,sy+3,12,10); bx.fillStyle=col?'#f6ecd2':'#d9d9d9'; bx.fillRect(sx+3,sy+4,10,8);
+        if(bw.what==='bowl'){ bx.fillStyle=col?'#c9951c':'#8d8d8d'; bx.fillRect(sx+4,sy+7,8,2); bx.fillRect(sx+5,sy+9,6,1); bx.fillRect(sx+6,sy+10,4,1); bx.fillStyle='#1f1b18'; bx.fillRect(sx+7,sy+5,2,1); }   // 싱잉볼 상자
+        else { bx.fillStyle='#1f1b18'; bx.fillRect(sx+4,sy+6,4,1); bx.fillRect(sx+7,sy+6,1,4); bx.fillRect(sx+9,sy+5,1,6); bx.fillRect(sx+10,sy+8,2,1); } } }   // 마음 낱말 상자(「가」 꼴)
+    } }
   for(const b of beats){ if(at(b.c,b.r)===8) continue; const sx=b.c*T-cx, sy=b.r*T-cy; if(sx<-16||sx>W) continue; bx.fillStyle=b.g?'#3f86c2':'#c9951c'; for(let i=0;i<16;i+=4){ bx.fillRect(sx+i,sy,2,1); bx.fillRect(sx+i,sy+15,2,1); bx.fillRect(sx,sy+i,1,2); bx.fillRect(sx+15,sy+i,1,2); } }
   if(post&&!room){ const c=post.pc, sq=padT[c]!==undefined&&tNow-padT[c]<.16; spr(A.PAD[sq?1:0],c*T-cx,6*T-8-cy,true); if(!warp) texts.push({t:'▲ 구름 위 하늘',x:c*T-cx+8,y:6*T-14-cy+Math.round(Math.sin(tNow*4)*1.5),s:7,c:'#1f1b18',w:'700',a:'center',f:DISP}); }
   for(let c=c0;c<=c1;c++) if(grid[GY*COLS+c]===5&&c<LC){ const sq=padT[c]!==undefined&&tNow-padT[c]<.16; spr(A.PAD[sq?1:0],c*T-cx,GTOP-8-cy,true); }
@@ -1442,7 +1446,7 @@ function draw(){ if(radio) radio.r=null;
     if(m.k==='wagle'&&!m.calm) for(const g of m.gl){ g.x=m.x+11+Math.cos(tNow*1.3+g.ph)*26; g.y=m.y-26+Math.sin(tNow*1.9+g.ph)*10; const gx=Math.round(g.x-cx), gy=Math.round(g.y-cy); bx.fillStyle='#1f1b18'; bx.fillRect(gx-3,gy-3,7,1); bx.fillRect(gx+3,gy-3,1,4); bx.fillRect(gx-3,gy+1,4,1); bx.fillRect(gx-1,gy+3,5,1); }
     if(m.k==='ulkeok'&&!m.calm&&Math.abs(P.x-m.x)<200) for(const w of m.words){ const wx=w.c*T+8-cx, wy=R1*T-6-cy; texts.push({t:w.w,x:wx,y:wy,s:6.5,c:'#1f1b18',w:'700',a:'center',f:BODY}); }
     if(m.k==='ulkeok'&&m.wt>0) texts.push({t:m.word,x:x+11,y:m.y-cy-4,s:7,c:'#1f1b18',w:'700',a:'center',f:BODY});
-    if(m.k==='chul'&&m.hid){ spr(A.BUSH,x-4,GTOP-14-cy,true); continue; }
+    if(m.k==='chul'&&m.hid){ const near=Math.abs(m.x+11-P.x-6)<170, wob=near&&Math.floor(tNow*2)%2?Math.round(Math.sin(tNow*40)):0; spr(A.BUSH,x-4+wob,GTOP-14-cy,true); if(near){ bx.fillStyle='#1f1b18'; for(let i=0;i<3;i++) bx.fillRect(x+3+i*5,GTOP-17-cy-Math.round(Math.abs(Math.sin(tNow*4+i))*3),2,2); } continue; }
     spr(A.MON[m.k][m.calm?1:0],x+jx,m.y+dy-cy,true);
     if(m.k==='anjeol'&&!m.calm&&m.hold>.05) ring(Math.round(x+11),Math.round(m.y-cy-10),m.hold/1.2,'#f3c744','#5c6269');
     if(m.k==='chul'&&!m.calm&&m.alt>0) ring(Math.round(x+11),Math.round(m.y-cy-10),m.alt/6,'#f3c744','#5c6269');

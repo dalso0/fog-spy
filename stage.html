@@ -801,7 +801,7 @@ function medStep(dt){ playT-=dt; med.t+=dt;
     const sv=loadSave(), first=sv.cush!==today();
     if(first&&!teacher()){ sv.cush=today(); putSave(sv); }
     if(first){ for(let i=0;i<3;i++) popCoin(P.x+6+(i-1)*9,P.y-16,i+1); note('숨 고르기 끝. 색 방울 3개'); } else note('숨 고르기 끝'); } }
-function say(t,dur=4.6,min=1.6,pat=false){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); bq.push({t,dur,min,pat}); if(bq.length>2){ const i=bq.findIndex(q=>!q.pat); bq.splice(i<0?0:i,1); } }   // pat: 괴물 안내. 앞 말을 4초는 보여 준 뒤 나오고, 자기도 4초는 버틴다
+function say(t,dur=4.6,min=1.6,pat=false){ if(bubble&&bubble.t===t){ bubble.until=tNow+dur; return; } bq=bq.filter(q=>q.t!==t); if(pat) bq.unshift({t,dur,min,pat}); else bq.push({t,dur,min,pat}); if(bq.length>2){ const i=bq.findIndex(q=>!q.pat); bq.splice(i<0?0:i,1); } }   // pat: 괴물 안내. 줄 맨 앞에 서서 떠 있던 말을 밀어낸다(일반 말은 0.6초, 다른 괴물 안내는 2.5초 뒤). 밀린 말은 바로 뒤에 다시 나온다. 일반 말에는 4초 버틴다
 function note(t){ msg={t,until:tNow+1.7}; }
 /* 2주차 판 방울 상한 (2026-11-30 선생님 결정: 1주차 기록은 그대로 두고 2주차 판만). 판에 놓인 방울을 다 모으고 방석 숨 3개를 더한 수에 조금 여유를 둔 값.
    상한에 닿으면 판 안에서 더 세지 않고 위쪽 방울 칸에 「최대」를 붙인다. 1주차 판과 훈련장은 상한이 없다(지갑에서는 예전처럼 판마다 300까지) */
@@ -975,7 +975,7 @@ function step(dt){
   if(!room&&tNow>=sayHold) for(const s of says) if(!s.done&&P.x>s.x){ s.done=true; say(s.t); }
   // 말풍선은 한 번 뜨면 적어도 1.6초는(표어는 1초) 그대로 두고, 다음 말은 그 뒤에 한 번에 바꾼다
   if(bubble&&tNow>=bubble.until) bubble=null;
-  if(bq.length&&(!bubble||tNow-bubble.t0>=(bq[0].pat?Math.max(bubble.min,4):bubble.min))){ const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min}; }
+  if(bq.length&&(!bubble||tNow-bubble.t0>=(bq[0].pat?(bubble.pat?2.5:Math.min(bubble.min,.6)):bubble.min))){ if(bubble&&bq[0].pat&&bubble.until-tNow>1) bq.splice(1,0,{t:bubble.t,dur:Math.max(2.5,bubble.until-tNow),min:bubble.min}); const n=bq.shift(); bubble={t:n.t,t0:tNow,until:tNow+n.dur,min:n.min,pat:n.pat}; }
   // 뭉치. 보스 장막은 곰이 가까이 오면 박자(WAVES)에 맞춰 뭉치를 떼로 내보내고, 한 떼를 다 내보내면 눈을 감고 쉰다
   if(bossC&&bossC.alive){ const b=bossC, wv=WAVES[b.hp];
     if(b.x<b.tx) b.x=Math.min(b.tx,b.x+120*dt);
@@ -1013,7 +1013,8 @@ function step(dt){
       else hurt(Math.sign(z.x+8-(P.x+6))||1); } }
   // 마음 괴물: 닿아도 물들지 않고 살짝 밀릴 뿐이다. 위에서 밟으면 튀어 오른다
   if(!room) for(const m of mons){ const mx=m.x+11, d=P.x+6-mx;
-    if(!m.seen&&Math.abs(d)<170){ m.seen=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],7,4,true); } }
+    if(!m.seen&&Math.abs(d)<170) m.seen=true;
+    if(!m.told&&Math.abs(d)<230){ m.told=true; if(!monHint[m.k]){ monHint[m.k]=1; say(MON_SAY[m.k],7,4,true); } }   // 안내는 조금 더 멀리서
     const bx0={x:m.x+3,y:m.y+2,w:16,h:m.h-2}, over=hit(P,bx0), top=over&&vy0>40&&P.y+P.h-bx0.y<12;
     const bounce=v=>{ P.y=bx0.y-P.h; P.vy=v; P.boost=true; P.jumpHeld=false; P.glide=false; P.dj=false; SFX.pad(); puff(mx,bx0.y,6,'#ffffff',45); };
     if(m.k==='bung'){ const ty=m.calm?GTOP-24:GTOP-58+Math.sin(tNow*2.2+m.x)*5; m.y+=(ty-m.y)*Math.min(1,dt*6);
@@ -2108,7 +2109,7 @@ function frame(now){ const d=Math.min(.05,(now-last)/1000); last=now; music(); y
   draw(); requestAnimationFrame(frame); }
 reset(); home(); requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{ last=performance.now(); if(document.hidden) BGM.pause(); });
-window.G={get mons(){return mons;},get pw(){return pw;},get coinsL(){return coins;},monCalm,get mg(){return mg;},get hushes(){return hushes;},get rings(){return rings;},megaHit,get cush(){return cush;},get med(){return med;},get radio(){return radio;},get bolt(){return bolt;},boltSoon(){boltNext=tNow;},hold(v){paused=!!v;},get mood(){return mood;},set mood(v){mood=v;},get P(){return P;},lookChanged,K,step,reset,at,T,GY,press(){jBuf=.13;K.j=true;},get curtains(){return curtains;},get mungs(){return mungs;},get zigs(){return zigs;},get swarms(){return swarms;},get deaths(){return deaths;},get running(){return running;},get door(){return door;},get rot(){return rot;},get room(){return room;},get nook(){return nook;},get boss(){return bossC;},get walls(){return walls;},get AC(){return AC;},get warp(){return warp;},get stageNo(){return stageNo;},get lift(){return lift;},get stuck(){return stuck;},get flags(){return flags;},get cp(){return cp;},get cam(){return cam;},get maxX(){return maxX;},get camY(){return camY;},get W(){return W;},get H(){return H;},die(){respawn();},get bub(){return bubble&&{t:bubble.t,a:bubA};},get held(){return held;},get topR(){return topR;},get gusts(){return gusts;},get sign(){return sign;},get radio(){return radio;},say,get bubL(){return bubble&&bubble.lines?{n:bubble.lines.length,fs:bubble.fs,bw:bubble.bw,t:bubble.t}:null;},toHQ,get note(){return msg&&msg.until>tNow?msg.t:'';},
+window.G={get mons(){return mons;},get bubble(){return bubble;},get pw(){return pw;},get coinsL(){return coins;},monCalm,get mg(){return mg;},get hushes(){return hushes;},get rings(){return rings;},megaHit,get cush(){return cush;},get med(){return med;},get radio(){return radio;},get bolt(){return bolt;},boltSoon(){boltNext=tNow;},hold(v){paused=!!v;},get mood(){return mood;},set mood(v){mood=v;},get P(){return P;},lookChanged,K,step,reset,at,T,GY,press(){jBuf=.13;K.j=true;},get curtains(){return curtains;},get mungs(){return mungs;},get zigs(){return zigs;},get swarms(){return swarms;},get deaths(){return deaths;},get running(){return running;},get door(){return door;},get rot(){return rot;},get room(){return room;},get nook(){return nook;},get boss(){return bossC;},get walls(){return walls;},get AC(){return AC;},get warp(){return warp;},get stageNo(){return stageNo;},get lift(){return lift;},get stuck(){return stuck;},get flags(){return flags;},get cp(){return cp;},get cam(){return cam;},get maxX(){return maxX;},get camY(){return camY;},get W(){return W;},get H(){return H;},die(){respawn();},get bub(){return bubble&&{t:bubble.t,a:bubA};},get held(){return held;},get topR(){return topR;},get gusts(){return gusts;},get sign(){return sign;},get radio(){return radio;},say,get bubL(){return bubble&&bubble.lines?{n:bubble.lines.length,fs:bubble.fs,bw:bubble.bw,t:bubble.t}:null;},toHQ,get note(){return msg&&msg.until>tNow?msg.t:'';},
   get post(){return post;},
   go(n){stageNo=n||0;bonus=true;mood='sun';reset();play();}};
 })();

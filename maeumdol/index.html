@@ -30,8 +30,10 @@ p em{color:var(--ink);font-weight:700}
 .timer{font-family:"Black Han Sans",P,sans-serif;font-size:17vw;line-height:1;margin-top:2vh;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--lime)}
 .timer.sm{font-size:5.2vw;color:var(--ink);background:var(--lime);margin-top:4vh;padding:.2vh 1.4vw;border-radius:.8vw;align-self:flex-start}
 .note{font-size:1.6vw;margin-top:1.6vh}
-.breath{width:13vw;height:13vw;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.9vw;font-weight:900;margin-top:4vh;transform:scale(.62);transition:transform 4s ease-in-out}
-.breath.in{transform:scale(1)}
+/* 숨 원: 화면 한가운데 크게, 반투명. 글과 영상 위에 겹쳐 뜸 */
+.breath{position:absolute;left:50%;top:50%;width:78vh;height:78vh;margin:-39vh 0 0 -39vh;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:"Black Han Sans",P,sans-serif;font-size:3.4vw;text-shadow:0 0 1.4vh #fff,0 0 3vh rgba(255,255,255,.9);z-index:5;pointer-events:none}
+.breath::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:rgba(226,242,138,.42);box-shadow:0 0 0 .5vh rgba(226,242,138,.75),0 0 8vh rgba(226,242,138,.35);transform:scale(.4);transition:transform 4s ease-in-out}
+.breath.in::before{transform:scale(1)}
 .cover{grid-template-columns:1fr 1fr}
 .cover h1{font-size:5.4vw}
 .slide.on .txt>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
@@ -40,7 +42,7 @@ p em{color:var(--ink);font-weight:700}
 /* 숨 원은 크기 변화가 있어서 올라오는 효과 대신 나타나기만 */
 .slide.on .txt>.breath{animation:fadein .5s .18s both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.slide.on .txt>*{animation:none}.breath{transition:none}}
+@media (prefers-reduced-motion:reduce){.slide.on .txt>*{animation:none}.breath::before{transition:none}}
 .bar{position:fixed;left:0;bottom:0;height:.8vh;background:var(--ink);transition:width .3s}
 .hint{position:fixed;left:6vw;bottom:2.4vh;font-size:1vw;color:var(--muted)}
 </style></head><body>
@@ -55,11 +57,11 @@ p em{color:var(--ink);font-weight:700}
 
 <section class="slide" data-breath="3"><div class="txt"><div class="lab"><b>2</b>손으로 느끼기</div><h1>들이쉬며 <em>꾹</em><br>내쉬며 <em>풀기</em></h1><p>원이 커지면 들이쉬고,<br>작아지면 내쉽니다.<br>세 번 호흡합니다.</p><div class="breath">준비</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip2.mp4"></div></section>
 
-<section class="slide field" data-timer="180"><div class="txt"><div class="lab"><b>3</b>마음돌 설계 카드</div><h1>언제 쥘지 정해 봅니다</h1><p>카드에 ○표 하고,<br>표정, 색, 이름, 쉬는 곳 칸도 채워 봅니다.</p><div class="timer">3:00</div></div></section>
+<section class="slide field" data-timer="180"><div class="txt"><div class="lab"><b>3</b>마음돌 설계 카드</div><h1>언제 쥘지 정해 봅니다</h1><p>먼저 <em>학년, 반, 이름</em>을 꼭 적습니다.<br>그다음 ○표 하고, 표정, 색, 돌 이름, 쉬는 곳 칸을 채워 봅니다.</p><div class="timer">3:00</div></div></section>
 
 <section class="slide" data-timer="120"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>호두만 하게<br>둥글넓적하게</h1><div class="timer sm">2:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip3.mp4"></div></section>
 
-<section class="slide" data-timer="60"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>뒤집어서<br>엄지로 <em>꾹</em></h1><p>엄지가 쏙 들어가게 홈을 냅니다.<br>다 마르면 이 홈을 문지릅니다.<br>반대쪽은 얼굴이 됩니다.</p><div class="timer sm">1:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip4.mp4"></div></section>
+<section class="slide" data-timer="60"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>뒷면에는<br>엄지로 <em>꾹</em></h1><p>엄지가 쏙 들어가게 홈을 냅니다.<br>다 마르면 이 홈을 문지릅니다.<br>반대쪽은 얼굴이 됩니다.</p><div class="timer sm">1:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip4.mp4"></div></section>
 
 <section class="slide" data-timer="120"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>앞면에<br>표정 찍기</h1><p>카드에 그린 표정대로<br>찍기판이나 조각칼로 찍습니다.</p><div class="timer sm">2:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip5.mp4"></div></section>
 
@@ -69,7 +71,7 @@ p em{color:var(--ink);font-weight:700}
 
 <section class="slide field" data-timer="1140"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>다 지으면 마음돌을 올려 봅니다</h1><p>도안보다 크게 지으면<br>시간 안에 끝내기 어렵습니다.</p><div class="timer">19:00</div></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>떨리거나<br>화날 땐<br>엄지로 <em>문지르기</em></h1><p>설계 카드에 이름을 쓰고<br>마음돌을 카드 위에 올려 둡니다.<br>블럭 작품은 가져가도 됩니다.</p></div><div class="pic"><img src="photo_card.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="설계 카드 위에 놓인 마음돌"></div></section>
+<section class="slide"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>떨리거나<br>화날 땐<br>엄지로 <em>문지르기</em></h1><p>설계 카드에 <em>학년, 반, 이름</em>을<br>꼭 쓰고 마음돌을<br>카드 위에 올려 둡니다.<br>블럭 작품은 가져가도 됩니다.</p></div><div class="pic"><img src="photo_card.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="설계 카드 위에 놓인 마음돌"></div></section>
 
 <div class="bar"></div><div class="hint">→ 또는 스페이스: 다음 · ←: 이전 · S: 소리 끄기/켜기 · F: 전체 화면</div>
 <script>

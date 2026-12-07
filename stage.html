@@ -516,25 +516,31 @@ const LEVELS=[
   ground(219,281); flag(220); mon('heo',224,{b:236}); coinRow(226,236,10); hard(231,233,9); piece(232,7); mon('dugun',246,{a:241,b:252}); mung(253,259); door(264);
 },
 // 화: 분식집 골목 「입」. 조마(멈춰서 긴 숨 → 숨은 방울), 안절이(숨 꾹 쥐기 → 구덩이에 다리), 와글이(싱잉볼 상자 → 소리 글자가 방울로), 울컥이(낱말 상자 하나 → 이름 붙이기)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,zig,mon,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,zig,beat,mon,wall,flag,say,stairs,door,nook}=L;
   ground(0,50); say(2,'오늘은 분식집 골목이다. 맛있는 냄새가 난다. 괴물들은 그냥 지나가도 된다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(19,26);
   coinRow(29,32,10); mon('joma',34,{b:42}); hard(38,40,9); piece(39,7); mon('anjeol',47,{pit:[51,52]});
   ground(53,100); flag(54); crate(58,R1,'coat'); brick(59,60,R1); mung(62,70);
   mon('wagle',80,{bowl:76}); coinRow(84,87,10); pad(92); hard(95,98,6); coinRow(95,98,4); piece(96,2);
-  ground(103,150); flag(104); say(106,'감정 벽이다. 오늘은 먹을 때 드는 기분이다 삐약.'); wall(111); mon('ulkeok',124); swarm(138); hard(144,146,9); piece(145,7);
-  ground(153,200); flag(154); nook(160,'breath'); coinRow(165,168,10); zig(171,178); mon('joma',184,{b:192}); stairs(195,4); coin(200,5); coin(201,4);
-  ground(204,217); flag(205); mon('anjeol',213,{pit:[218,219]}); ground(220,281); mung(224,232); mon('wagle',244,{bowl:240}); coinRow(248,253,10); door(264);
+  ground(103,150); flag(104); say(106,'감정 벽이다. 오늘은 먹을 때 드는 기분이다 삐약.'); wall(111); mon('ulkeok',124); mung(129,135); swarm(138); hard(144,146,9); piece(145,7);
+  // 뒤쪽은 조금 더 어렵게 (2026-12-07 「너무 쉽다」 의견, 선생님 결정 B): 3칸 구덩이 둘(하나는 계단 꼭대기에서 바로), 지직이 둘, 박자 발판 다리
+  ground(154,198); flag(155); nook(161,'breath'); coinRow(165,168,10); zig(171,178); mon('joma',184,{b:192}); stairs(195,4); coin(200,5); coin(201,4);
+  ground(202,217); flag(205); mon('anjeol',213,{pit:[218,219]}); ground(220,228);
+  beat(230,231,10,0); beat(233,234,8,1); beat(236,237,10,0); coinRow(233,234,6);
+  ground(239,281); zig(241,248); mon('wagle',254,{bowl:250}); coinRow(257,260,10); door(266);
 },
 // 수: 공원 「씩」. 철렁이(◀ ▶ 번갈아 토닥 → 방울), 꼬리물이(도는 방울 다섯 → 높은 길), 뻣뻣이(숨 꾹 모았다 툭 두 번 → 방패), 화르르(공중에서 숨, 쿵 내려앉기 → 불이 꺼짐)
-(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,zig,mon,wall,flag,say,stairs,door,nook}=L;
+(L)=>{ const {ground,hard,brick,crate,pad,coin,coinRow,piece,mung,swarm,zig,beat,mon,wall,flag,say,stairs,door,nook}=L;
   ground(0,52); say(2,'오늘은 공원이다. 내일은 팝업 날이다. 괴물들도 마지막으로 나와 있다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(19,26);
   mon('chul',31); coinRow(35,38,10); hard(42,44,9); piece(43,7); mung(46,51);
   ground(55,104); flag(56); crate(60,R1,'coat'); brick(61,62,R1); mon('kkori',75,{a:68,b:83,br:[70,76,6]}); pad(88); hard(91,94,6); coinRow(91,94,4); piece(92,2);
-  ground(107,156); flag(108); say(110,'감정 벽이다. 오늘은 몸을 움직일 때 드는 기분이다 삐약.'); wall(115); mon('ppeot',140,{a:124}); mung(144,152); hard(147,149,9); piece(148,7);
-  ground(159,206); flag(160); nook(166,'stone'); coinRow(170,172,10); mon('hwa',186,{fires:[179,182,190,193]}); coinRow(194,197,10); stairs(199,4);
-  ground(209,281); flag(210); mon('chul',220); zig(227,235); mon('kkori',249,{a:243,b:257,br:[244,250,7]}); coinRow(259,261,10); door(266);
+  ground(107,156); flag(108); say(110,'감정 벽이다. 오늘은 몸을 움직일 때 드는 기분이다 삐약.'); wall(115); mung(117,121); mon('ppeot',140,{a:124}); mung(144,152); hard(147,149,9); piece(148,7);
+  // 뒤쪽은 조금 더 어렵게 (2026-12-07 「너무 쉽다」 의견, 선생님 결정 B): 3칸 구덩이 둘(하나는 계단 꼭대기에서 바로), 박자 발판 다리, 뭉치 하나 더
+  ground(160,202); flag(161); nook(166,'stone'); coinRow(170,172,10); mon('hwa',186,{fires:[179,182,190,193]}); coinRow(194,197,10); stairs(199,4);
+  ground(206,237); flag(208); mon('chul',222); zig(227,235);
+  beat(239,240,10,0); beat(242,243,8,1); beat(245,246,10,0); coinRow(242,243,6);
+  ground(248,281); mung(249,254); mon('kkori',261,{a:257,b:266,br:[258,264,7]}); coin(268,10); door(272);
 } ];
 // 1주차 하루치 정보. next = 판을 깨면 받는 지령, report = 앞 판에서 받아 이 판을 시작할 때 보고하는 지령 (그래서 첫 판에는 report가 없다), toy = 판을 끝내면 받는 말랑이,
 // feel = 그 판의 감정 벽에 나오는 상황 묶음 (stage-feel.js의 days)

@@ -290,6 +290,7 @@ if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice
 function stopVoice(){
   if(sayTimer){clearTimeout(sayTimer);sayTimer=null;}
   if(curAudio){try{curAudio.pause();curAudio.currentTime=0;}catch(e){} curAudio=null;}
+  if(curSrc){try{curSrc.stop()}catch(e){} curSrc=null;}
   if(window.speechSynthesis)speechSynthesis.cancel();
 }
 
@@ -301,12 +302,39 @@ function speakFallback(t,rate=.98){
   speechSynthesis.speak(u);
 }
 
+const BUF={};let curSrc=null,decoding=false;
+function unlockAudio(){
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    /* play a silent tick inside the click so iPad/Safari unlock audio */
+    const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);
+  }catch(e){return}
+  if(decoding)return;decoding=true;
+  Object.entries(audioMap).forEach(([k,v])=>{
+    try{
+      const bin=atob(v.split(',')[1]),u=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      const done=b=>{BUF[k]=b};
+      const r=AC.decodeAudioData(u.buffer,done,()=>{});
+      if(r&&r.then)r.then(done).catch(()=>{});
+    }catch(e){}
+  });
+}
+function playBuf(name){
+  const b=BUF[name];if(!b||!AC)return false;
+  try{
+    if(AC.state==='suspended')AC.resume();
+    const src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);curSrc=src;return true;
+  }catch(e){return false}
+}
 function playClip(filename,fallbackText,delayMs=0,rate=.98){
   stopVoice();
   if(!opt.voice||(!filename&&!fallbackText))return;
   sayTimer=setTimeout(()=>{
     sayTimer=null;
     if(!opt.voice||paused)return;
+    if(filename&&playBuf(filename))return;
     const candidates=[];
     if(filename){
       if(audioMap[filename])candidates.push(audioMap[filename]);
@@ -326,6 +354,7 @@ function playClip(filename,fallbackText,delayMs=0,rate=.98){
 
 function go(i){
   if(i<0||i>=S.length)return;
+  if(i>0)unlockAudio();
   stopVoice();
   S[cur].classList.remove('on');
   cur=i;

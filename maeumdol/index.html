@@ -28,45 +28,48 @@ p em{color:var(--ink);font-weight:700}
 .field .lab{color:var(--lime)}.field .lab b{background:var(--lime);color:var(--ink)}
 .field p{color:#d8d6cf}.field em,.field p em{background:none;color:var(--lime);padding:0}
 .timer{font-family:"Black Han Sans",P,sans-serif;font-size:17vw;line-height:1;margin-top:2vh;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--lime)}
+.timer.sm{font-size:5.2vw;color:var(--ink);background:var(--lime);margin-top:4vh;padding:.2vh 1.4vw;border-radius:.8vw;align-self:flex-start}
+.note{font-size:1.6vw;margin-top:1.6vh}
 .breath{width:13vw;height:13vw;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.9vw;font-weight:900;margin-top:4vh;transform:scale(.62);transition:transform 4s ease-in-out}
 .breath.in{transform:scale(1)}
 .cover{grid-template-columns:1fr 1fr}
-.cover h1{font-size:7.4vw}
+.cover h1{font-size:5.4vw}
 .slide.on .txt>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .slide.on .txt>*:nth-child(2){animation-delay:.06s}.slide.on .txt>*:nth-child(3){animation-delay:.12s}.slide.on .txt>*:nth-child(4){animation-delay:.18s}
 @keyframes rise{from{opacity:0;transform:translateY(1.6vh)}to{opacity:1;transform:none}}
+/* 숨 원은 크기 변화가 있어서 올라오는 효과 대신 나타나기만 */
+.slide.on .txt>.breath{animation:fadein .5s .18s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide.on .txt>*{animation:none}.breath{transition:none}}
 .bar{position:fixed;left:0;bottom:0;height:.8vh;background:var(--ink);transition:width .3s}
 .hint{position:fixed;left:6vw;bottom:2.4vh;font-size:1vw;color:var(--muted)}
 </style></head><body>
 
-<section class="slide cover"><div class="txt"><div class="lab">마음돌 만들기</div><h1>내 손으로<br>만드는<br><em>마음돌</em></h1><p>점토를 느끼며 돌을 빚고,<br>그 돌이 쉴 곳도 블럭으로 지어.</p></div><div class="pic"><img src="photo_cover.jpg" onerror="this.onerror=null;this.src='still_cover.jpg'" alt="완성한 마음돌을 두 손에 올린 모습"></div></section>
+<section class="slide cover"><div class="txt"><div class="lab">마음돌 만들기</div><h1>내 손으로 빚는<br>나만의 <em>마음돌</em></h1><p>점토로 내 돌을 빚고,<br>돌이 쉴 곳은 블럭으로 지어.</p></div><div class="pic"><img src="photo_cover.jpg" onerror="this.onerror=null;this.src='still_cover.jpg'" alt="완성한 마음돌을 두 손에 올린 모습"></div></section>
 
 <section class="slide"><div class="txt"><div class="lab"><b>1</b>오늘 만들 것</div><h1>시험 전에도,<br>화날 때도</h1><p>주머니에 넣어 두고 <em>꾹 쥐면</em><br>마음이 좀 가라앉는 돌이야.</p></div><div class="pic"><img src="photo_pocket.jpg" onerror="this.onerror=null;this.src='still_pocket.jpg'" alt="마음돌을 꾹 쥔 손"></div></section>
 
 <section class="slide field"><div class="txt"><div class="lab"><b>1</b>약속</div><h1>친구 작품에<br><em>잘했다, 못했다</em><br>말하지 않기</h1></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>2</b>손으로 느끼기</div><h1>점토를 천천히<br>열 번 주물러 봐</h1><p>질감과 온도를<br>손으로 직접 느껴 봐.</p></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip1.mp4"></div></section>
+<section class="slide"><div class="txt"><div class="lab"><b>2</b>손으로 느끼기</div><h1>점토를 천천히<br>열 번 주물러 봐</h1><p>말랑한지, 차가운지<br>손바닥으로 느껴 봐.</p></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip1.mp4"></div></section>
 
-<section class="slide" data-breath="3"><div class="txt"><div class="lab"><b>2</b>손으로 느끼기</div><h1>들이쉬며 <em>꾹</em><br>내쉬며 <em>풀기</em></h1><p>원을 따라 세 번 호흡해.</p><div class="breath">준비</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip2.mp4"></div></section>
+<section class="slide" data-breath="3"><div class="txt"><div class="lab"><b>2</b>손으로 느끼기</div><h1>들이쉬며 <em>꾹</em><br>내쉬며 <em>풀기</em></h1><p>원이 커지면 들이쉬고,<br>작아지면 내쉬어. 세 번 호흡해.</p><div class="breath">준비</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip2.mp4"></div></section>
 
-<section class="slide field" data-timer="180"><div class="txt"><div class="lab"><b>3</b>마음돌 설계 카드</div><h1>언제 쥘지 정해 봐</h1><p>○표 하고, 표정과 색, 이름, 쉬는 곳까지.</p><div class="timer">3:00</div></div></section>
+<section class="slide field" data-timer="180"><div class="txt"><div class="lab"><b>3</b>마음돌 설계 카드</div><h1>언제 쥘지 정해 봐</h1><p>카드에 ○표 하고,<br>표정, 색, 이름, 쉬는 곳 칸도 채워 봐.</p><div class="timer">3:00</div></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>호두만 하게,<br>둥글넓적하게</h1></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip3.mp4"></div></section>
+<section class="slide" data-timer="120"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>호두만 하게<br>둥글넓적하게</h1><div class="timer sm">2:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip3.mp4"></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>뒤집어서<br>엄지로 <em>꾹</em></h1><p>뒷면은 엄지가 들어갈 자리,<br>앞면은 얼굴이 될 자리야.</p></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip4.mp4"></div></section>
+<section class="slide" data-timer="60"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>뒤집어서<br>엄지로 <em>꾹</em></h1><p>엄지가 쏙 들어가게 홈을 내.<br>반대쪽은 얼굴이 될 거야.</p><div class="timer sm">1:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip4.mp4"></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>앞면에<br>표정 찍기</h1><p>얼굴 찍기판이나 조각칼로,<br>카드에 그린 표정대로.</p></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip5.mp4"></div></section>
+<section class="slide" data-timer="120"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>앞면에<br>표정 찍기</h1><p>카드에 그린 표정대로<br>찍기판이나 조각칼로 찍어.</p><div class="timer sm">2:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip5.mp4"></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>꽃을 올리고<br>사인펜으로 색칠</h1><p>사인펜은 <em>조금 마른 뒤에</em><br>칠해야 선명해.</p></div><div class="pic"><img src="photo_flower.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="" data-clip="clip6.mp4"></div></section>
+<section class="slide" data-timer="180"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>꽃을 올리고<br>사인펜으로 색칠</h1><p>사인펜은 <em>조금 마른 뒤에</em><br>칠해야 선명해.</p><p class="note">시간이 남으면 하나 더 만들어도 돼.<br>한 사람에 두 개까지.</p><div class="timer sm">3:00</div></div><div class="pic"><img src="photo_flower.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="" data-clip="clip6.mp4"></div></section>
 
-<section class="slide field" data-timer="480"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>이제 완성해 봐</h1><p>빚고, 엄지 홈 내고, 표정 찍고, 꽃과 색칠까지.</p><p style="font-size:1.6vw;margin-top:1.2vh">시간이 남으면 하나 더 만들어도 돼. 한 사람에 2개까지.</p><div class="timer">8:00</div></div></section>
+<section class="slide"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>블럭으로<br>쉴 곳을 지어 봐</h1><p>손에 점토가 묻었으면 먼저 씻고 와.<br>도안에서 하나 고르고,<br>처음이면 <em>쉬움</em>부터.</p></div><div class="pic"><img src="photo_blocks.jpg" onerror="this.onerror=null;this.src='still_blocks.jpg'" alt="블럭 위에 놓인 마음돌"></div></section>
 
-<section class="slide"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>블럭으로<br>쉴 곳을 지어 봐</h1><p>도안에서 하나 골라. 처음이면 <em>쉬움</em>부터.<br>손에 점토가 묻었으면 먼저 씻고 와.</p></div><div class="pic"><img src="photo_blocks.jpg" onerror="this.onerror=null;this.src='still_blocks.jpg'" alt="블럭 위에 놓인 마음돌"></div></section>
+<section class="slide field" data-timer="1140"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>다 지으면 마음돌을 올려 봐</h1><p>도안보다 크게 지으면<br>시간 안에 못 끝내.</p><div class="timer">19:00</div></div></section>
 
-<section class="slide field" data-timer="1140"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>다 지으면 마음돌을 올려 봐</h1><p>도안보다 크게 만들면 시간 안에 못 끝내.</p><div class="timer">19:00</div></div></section>
-
-<section class="slide"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>흔들릴 땐<br>마음돌을 <em>꾹</em></h1><p>설계 카드에 이름 쓰고, 마음돌은 카드 위에.<br>블럭 작품은 가져가도 돼.</p></div><div class="pic"><img src="photo_card.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="설계 카드 위에 놓인 마음돌"></div></section>
+<section class="slide"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>떨리거나<br>화날 땐<br>마음돌을 <em>꾹</em></h1><p>설계 카드에 이름 쓰고<br>마음돌을 카드 위에 올려 둬.<br>블럭 작품은 가져가도 돼.</p></div><div class="pic"><img src="photo_card.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="설계 카드 위에 놓인 마음돌"></div></section>
 
 <div class="bar"></div><div class="hint">→ 또는 스페이스: 다음 · ←: 이전 · S: 소리 끄기/켜기 · F: 전체 화면</div>
 <script>

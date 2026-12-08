@@ -67,7 +67,7 @@ p em{color:var(--ink);font-weight:700}
 
 <section class="slide" data-timer="120"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>앞면에<br>표정 찍기</h1><p>카드에 그린 표정대로<br>찍기판이나 조각칼로 찍습니다.</p><div class="timer sm">2:00</div></div><div class="pic"><img src="still_cover.jpg" alt="" data-clip="clip5.mp4"></div></section>
 
-<section class="slide" data-timer="180"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>꽃을 올리고<br>사인펜으로 색칠</h1><p>사인펜은 <em>조금 마른 뒤에</em><br>칠해야 선명합니다.</p><p class="note">시간이 남으면 하나 더 만들어도 됩니다.<br>한 사람에 두 개까지.</p><div class="timer sm">3:00</div></div><div class="pic"><img src="photo_flower.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="" data-clip="clip6.mp4"></div></section>
+<section class="slide" data-timer="180"><div class="txt"><div class="lab"><b>4</b>나만의 마음돌</div><h1>꽃을 올리고<br>사인펜으로 색칠</h1><p>사인펜은 <em>조금 마른 뒤에</em><br>칠해야 선명합니다.</p><p class="note">시간이 남으면 하나 더 만들어도 됩니다.<br>한 사람에 두 개까지.</p><div class="timer sm">3:00</div></div><div class="pic"><img src="photo_flower.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="" data-clip="clip6a.mp4 clip6b.mp4"></div></section>
 
 <section class="slide"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>블럭으로<br>쉴 곳을<br>지어 봅니다</h1><p>손에 점토가 묻었으면<br>먼저 씻고 옵니다.<br><em>카드에 쓴 편한 곳</em>을 떠올리며<br>도안을 하나 고릅니다.<br>처음이면 적은 개수부터 합니다.</p></div><div class="pic"><img src="photo_blocks.jpg" onerror="this.onerror=null;this.src='still_blocks.jpg'" alt="블럭 위에 놓인 마음돌"></div></section>
 
@@ -79,9 +79,14 @@ p em{color:var(--ink);font-weight:700}
 <script>
 {
 const S=[...document.querySelectorAll('.slide')];let i=0,t=null,iv=null;
-document.querySelectorAll('img[data-clip]').forEach(img=>{const v=document.createElement('video');
-v.src=img.dataset.clip;v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
-v.addEventListener('loadeddata',()=>{img.replaceWith(v);if(v.closest('.slide.on'))play(v)},{once:true});});
+// data-clip에 영상 여러 개(띄어쓰기로 구분)를 적으면 차례로 이어 재생. 없는 파일은 건너뜀
+document.querySelectorAll('img[data-clip]').forEach(img=>{const L=img.dataset.clip.split(' ');let k=0,shown=false;
+const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+const setSrc=()=>{v.loop=L.length<2;v.src=L[k]};
+v.addEventListener('loadeddata',()=>{if(!shown){shown=true;img.replaceWith(v)}if(v.closest('.slide.on'))play(v)});
+v.addEventListener('error',()=>{L.splice(k,1);if(!L.length)return;k%=L.length;setSrc()});
+v.addEventListener('ended',()=>{k=(k+1)%L.length;setSrc()});
+setSrc();});
 // 소리: 기본으로 켜짐. 브라우저가 첫 재생을 막으면 소리 없이 틀었다가 첫 키·클릭에 켬. S 키로 켜고 끄기
 let snd=true,armed=false;
 function unlock(){if(armed)return;armed=true;sound(snd)}

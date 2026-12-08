@@ -43,9 +43,8 @@ p em{color:var(--ink);font-weight:700}
 .slide.on .txt>.breath{animation:fadein .5s .18s both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide.on .txt>*{animation:none}.breath::before{transition:none}}
-.say{display:flex;align-items:center;justify-content:center;background:var(--panel)}
-.say p{margin:0;font-family:"Black Han Sans",P,sans-serif;font-size:6vw;line-height:1.18;color:var(--ink);text-align:center}
-.say em{background:linear-gradient(transparent 55%,var(--lime) 55%,var(--lime) 92%,transparent 92%)}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:3vh 2vw 3.4vh;background:rgba(17,17,17,.86);color:#fff;font-family:"Black Han Sans",P,sans-serif;font-size:3.6vw;text-align:center;line-height:1.2}
+.cap em{background:none;color:var(--lime);padding:0}
 .bar{position:fixed;left:0;bottom:0;height:.8vh;background:var(--ink);transition:width .3s}
 .hint{position:fixed;left:6vw;bottom:2.4vh;font-size:1vw;color:var(--muted)}
 </style></head><body>
@@ -53,6 +52,8 @@ p em{color:var(--ink);font-weight:700}
 <section class="slide cover"><div class="txt"><div class="lab">마음돌 만들기</div><h1>내 손으로 빚는<br>나만의 <em>마음돌</em></h1><p>점토로 내 돌을 빚고,<br>돌이 쉴 곳은 블럭으로 지어 봅니다.</p></div><div class="pic"><img src="photo_cover.jpg" onerror="this.onerror=null;this.src='still_cover.jpg'" alt="완성한 마음돌을 두 손에 올린 모습"></div></section>
 
 <section class="slide"><div class="txt"><div class="lab"><b>1</b>오늘 만들 것</div><h1>시험 전에도,<br>화날 때도</h1><p>주머니에 넣어 두었다가<br><em>엄지로 홈을 문지르며</em><br>마음을 가라앉히는 돌입니다.</p></div><div class="pic"><img src="photo_thumb.jpg" onerror="this.onerror=null;this.src='still_thumb.jpg'" alt="마음돌의 홈을 엄지로 문지르는 손"></div></section>
+
+<section class="slide"><div class="txt"><div class="lab"><b>1</b>오늘 만들 것</div><h1>모양은<br>내 마음대로</h1><p>둥근 그대로도 좋고,<br>귀를 붙여 <em>곰이나 강아지</em>로<br>만들어도 됩니다.</p></div><div class="pic"><img src="photo_shapes.jpg" onerror="this.onerror=null;this.src='still_cover.jpg'" alt="곰, 강아지, 둥근 모양의 마음돌들"></div></section>
 
 <section class="slide field"><div class="txt"><div class="lab"><b>1</b>약속</div><h1>오늘은<br><em>내 손과 내 마음</em>에<br>집중합니다</h1><p>잘 만들지 않아도 괜찮습니다.<br>지금 손끝에 느껴지는 것에 마음을 둡니다.</p></div></section>
 
@@ -76,7 +77,7 @@ p em{color:var(--ink);font-weight:700}
 
 <section class="slide field" data-timer="1140"><div class="txt"><div class="lab"><b>5</b>마음돌이 쉬는 곳</div><h1>다 지으면 마음돌을 올려 봅니다</h1><p>도안보다 크게 지으면<br>시간 안에 끝내기 어렵습니다.</p><div class="timer">19:00</div></div></section>
 
-<section class="slide" data-timer="180"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>떨리거나<br>화날 땐<br>엄지로 <em>문지르기</em></h1><p>설계 카드에 <em>학년, 반, 이름</em>을<br>꼭 쓰고 마음돌을<br>카드 위에 올려 둡니다.<br>블럭 작품은 가져가도 됩니다.</p><div class="timer sm">3:00</div></div><div class="pic say"><p>다 마르면<br><em>교실로</em><br>보내 줍니다</p></div></section>
+<section class="slide" data-timer="180"><div class="txt"><div class="lab"><b>6</b>정리</div><h1>떨리거나<br>화날 땐<br>엄지로 <em>문지르기</em></h1><p>설계 카드에 <em>학년, 반, 이름</em>을<br>꼭 쓰고 마음돌을<br>카드 위에 올려 둡니다.<br>블럭 작품은 가져가도 됩니다.</p><div class="timer sm">3:00</div></div><div class="pic"><img src="photo_card.jpg" onerror="this.onerror=null;this.src='still_flower.jpg'" alt="설계 카드 위에 올려 둔 마음돌들"><div class="cap">다 마르면 <em>교실로</em> 보내 줍니다</div></div></section>
 
 <div class="bar"></div><div class="hint">→ 또는 스페이스: 다음 · ←: 이전 · S: 소리 끄기/켜기 · F: 전체 화면</div>
 <script>

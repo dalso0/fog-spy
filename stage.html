@@ -534,13 +534,13 @@ const LEVELS=[
   ground(0,52); say(2,'오늘은 공원이다. 내일은 팝업 날이다. 괴물들도 마지막으로 나와 있다 삐약.');
   coinRow(7,10,10); crate(13,R1,'coin'); brick(14,15,R1); crate(16,R1,'shield'); mung(19,26);
   mon('chul',31); coinRow(35,38,10); hard(42,44,9); piece(43,7); mung(46,51);
-  ground(55,104); flag(56); crate(60,R1,'coat'); brick(61,62,R1); mon('kkori',75,{a:68,b:83,br:[70,76,6]}); pad(88); hard(91,94,6); coinRow(91,94,4); piece(92,2);
+  ground(55,104); flag(56); crate(60,R1,'coat'); brick(61,62,R1); mon('kkori',75,{a:68,b:83,br:[70,76,9]}); pad(88); hard(91,94,6); coinRow(91,94,4); piece(92,2);
   ground(107,156); flag(108); say(110,'감정 벽이다. 오늘은 몸을 움직일 때 드는 기분이다 삐약.'); wall(115); mung(117,121); mon('ppeot',140,{a:124}); mung(144,152); hard(147,149,9); piece(148,7);
   // 뒤쪽은 조금 더 어렵게 (2026-12-07 「너무 쉽다」 의견, 선생님 결정 B): 3칸 구덩이 둘(하나는 계단 꼭대기에서 바로), 박자 발판 다리, 뭉치 하나 더
   ground(160,202); flag(161); nook(166,'stone'); coinRow(170,172,10); mon('hwa',186,{fires:[179,182,190,193]}); coinRow(194,197,10); stairs(199,4);
   ground(206,237); flag(208); mon('chul',222); zig(227,235);
   beat(239,240,10,0); beat(242,243,8,1); beat(245,246,10,0); coinRow(242,243,6);
-  ground(248,281); mung(249,254); mon('kkori',261,{a:257,b:266,br:[258,264,7]}); coin(268,10); door(272);
+  ground(248,281); mung(249,254); mon('kkori',261,{a:257,b:266,br:[258,264,9]}); coin(268,10); door(272);
 } ];
 // 1주차 하루치 정보. next = 판을 깨면 받는 지령, report = 앞 판에서 받아 이 판을 시작할 때 보고하는 지령 (그래서 첫 판에는 report가 없다), toy = 판을 끝내면 받는 말랑이,
 // feel = 그 판의 감정 벽에 나오는 상황 묶음 (stage-feel.js의 days)

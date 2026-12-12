@@ -56,6 +56,14 @@ h1{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.1;m
   opacity:.8;letter-spacing:.1em;pointer-events:none}
 .ball.gone{visibility:hidden}
 .ball.wiggle{animation:wig .5s}
+/* 시상 쪽지: 크게 한 번, 작게 두 번 튀고 잠깐 쉰다 */
+.ball.hop{animation:hop 1.6s infinite;z-index:2}
+@keyframes hop{0%{transform:translateY(0) rotate(var(--r))}8%{transform:translateY(4px) scale(1.07,.92) rotate(var(--r))}30%{transform:translateY(-16%) rotate(calc(var(--r) + 10deg))}
+  48%{transform:translateY(0) rotate(var(--r))}56%{transform:translateY(-5%) rotate(calc(var(--r) - 4deg))}64%{transform:translateY(0) rotate(var(--r))}70%{transform:translateY(-1.5%) rotate(var(--r))}76%,100%{transform:translateY(0) rotate(var(--r))}}
+#seal{position:fixed;z-index:8;border-radius:50%;border:4px solid var(--red);color:var(--red);font-family:var(--f-display);display:none;place-items:center;
+  background:rgba(243,230,200,.55);transform:rotate(-14deg) scale(2.6);opacity:0;transition:transform .22s cubic-bezier(.6,0,1,.6),opacity .08s;pointer-events:none}
+#seal.on{display:grid}
+#seal.hit{transform:rotate(-14deg) scale(1);opacity:.92}
 @keyframes wig{20%{transform:rotate(calc(var(--r) - 8deg))}50%{transform:rotate(calc(var(--r) + 7deg))}80%{transform:rotate(calc(var(--r) - 3deg))}}
 footer{padding-top:22px;font-size:12px;color:#4a3a22;text-align:center}
 .stamp svg{display:inline-block;vertical-align:-3px;margin-right:6px}
@@ -90,7 +98,7 @@ body.open main{visibility:hidden}  /* 펼친 종이 둘레로 뒤 글자가 비�
 #vcredit{margin:10px 0 0;max-width:720px;text-align:center;font-size:11px;line-height:1.5;color:#e7dcc4;opacity:.75}
 #vcredit a{color:inherit}
 #vclose{margin-top:14px;font-family:var(--f-display);font-size:20px;background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:10px 26px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.ball{transition:none}}
+@media (prefers-reduced-motion:reduce){.ball{transition:none}.ball.hop{animation:none}#seal{transition:none}}
 </style>
 </head>
 <body>
@@ -108,6 +116,7 @@ body.open main{visibility:hidden}  /* 펼친 종이 둘레로 뒤 글자가 비�
 <canvas id="sheet" role="button" aria-live="polite"></canvas>
 <div id="hint">한 번 더 누르면 접속</div>
 <button id="back" type="button">다시 구기기</button>
+<div id="seal" aria-hidden="true">특별</div>
 
 <div id="vbox" hidden>
   <video id="vid" controls playsinline preload="none"></video>
@@ -119,6 +128,7 @@ body.open main{visibility:hidden}  /* 펼친 종이 둘레로 뒤 글자가 비�
 <script src="config.js" charset="utf-8"></script>
 <script>window.HQ_NEWS=false; window.HQ_VISIT=false;</script>
 <script src="hq.js?v=1124" charset="utf-8"></script>
+<script src="award.js?v=1212" charset="utf-8"></script>
 <script>
 /* ===== 지령 목록: 여기만 고치면 된다 =====
    stamp : 구겨진 종이 위에 붙는 딱지(구겨져 있어도 무엇인지 알 수 있게)
@@ -126,6 +136,7 @@ body.open main{visibility:hidden}  /* 펼친 종이 둘레로 뒤 글자가 비�
    direct:true 는 누르면 펴지면서 바로 접속(한 번만 누르면 됨)
    type:"video" 는 펴진 종이를 한 번 더 누르면 이 페이지 안에서 영상 재생
    type:"locked" 는 아직 비워 둔 지령(펴지기만 함). off:true 면 더미에서 빠진다.
+   type:"award" 는 특별요원 시상 안내: 더미에서 통통 튀고, 펴지면 종이 조각 폭죽과 「특별」 도장(award.js). 버튼은 없다.
    href : 접속할 주소. 공지·설문을 붙일 땐 세 번째 지령의 off를 지우고 type 대신 href를 넣으면 된다. */
 const ORDERS = [
   { stamp:"▶ 작전 시작", red:true, title:"작전 시작",
@@ -135,9 +146,8 @@ const ORDERS = [
     lines:["학교의 색이 사라진 날,","무슨 일이 있었는지","먼저 확인하고 출동하라."],
     button:"영상 보기", type:"video",
     href:"https://d2ol7oe51mr4n9.cloudfront.net/user_3L0PVa2SvrCt0LjjzuaEuAargjS/3ef017e1-878e-4a59-8485-5ae3ebd818f4.mp4" },
-  { stamp:"?", q:true, title:"? ? ?", type:"locked",
-    lines:["아직 제시되지 않은 메시지.","","때가 되면 본부가","이 종이를 채운다."],
-    button:"공개 예정" },
+  { stamp:"?", q:true, title:"특별요원 시상", type:"award",
+    lines:["회색 안개 작전,","끝까지 해냈다.","","상을 받으러","3층 Wee클래스로 와라."] },
 ];
 
 /* 종이 크기(종이 좌표 단위) */
@@ -169,6 +179,7 @@ function drawPaper(o){
   g.fillRect(34, 127, W - 68, 3);
   g.fillStyle = '#3a332c'; g.font = '700 18px "Gothic A1", sans-serif';
   let y = 168; for (const ln of o.lines){ g.fillText(ln, 34, y); y += 30; }
+  if (o.type === 'award') return cv;   // 버튼 대신 펴진 뒤 HTML 도장(#seal)이 찍힌다
   const locked = o.type === 'locked';
   g.save(); g.translate(W / 2, H - 78); g.rotate(-.07);
   g.beginPath(); g.roundRect ? g.roundRect(-92, -26, 184, 52, 8) : g.rect(-92, -26, 184, 52);
@@ -249,7 +260,7 @@ function buildPile(){
   LIVE.forEach((o, i) => {
     const s = SPOTS[i % SPOTS.length];
     const b = document.createElement('button');
-    b.className = 'ball'; b.type = 'button';
+    b.className = o.type === 'award' ? 'ball hop' : 'ball'; b.type = 'button';
     b.style.left = s.x + '%'; b.style.top = s.y + '%';
     b.style.setProperty('--r', s.r + 'deg'); b.style.transform = `rotate(${s.r}deg)`;
     b.style.setProperty('--sr', (-s.r * .6) + 'deg');
@@ -319,7 +330,7 @@ function showHint(){
   const to = target(), bottom = to.y + to.w * H / W;
   hint.style.top = (bottom + 14) + 'px'; back.style.top = (bottom + 46) + 'px';
   const o = LIVE[cur];
-  hint.textContent = o.direct ? '접속 중…' : o.type === 'locked' ? '아직 제시되지 않은 메시지다' : o.type === 'video' ? '종이를 한 번 더 누르면 재생' : '종이를 한 번 더 누르면 접속';
+  hint.textContent = o.direct ? '접속 중…' : o.type === 'award' ? '작전 완료를 축하한다' : o.type === 'locked' ? '아직 제시되지 않은 메시지다' : o.type === 'video' ? '종이를 한 번 더 누르면 재생' : '종이를 한 번 더 누르면 접속';
   if (o.direct) { hint.classList.add('on'); return; }
   hint.classList.add('on'); back.classList.add('on');
 }
@@ -327,7 +338,7 @@ function openOrder(i){
   if (busy || cur >= 0) return;
   busy = true; cur = i; sizeSheet(); document.body.classList.add('open');
   const from = ballBox(i);
-  sheet.setAttribute('aria-label', LIVE[i].title + (LIVE[i].type === 'locked' ? ' (공개 예정)' : ' 접속하기'));
+  sheet.setAttribute('aria-label', LIVE[i].title + (LIVE[i].type === 'locked' ? ' (공개 예정)' : LIVE[i].type === 'award' ? ': ' + LIVE[i].lines.join(' ') : ' 접속하기'));
   sheet.style.display = 'block'; papers[i].b.classList.add('gone'); veil.classList.add('on');
   drawSheet(from, 1);
   if (LIVE[i].direct) {
@@ -335,11 +346,23 @@ function openOrder(i){
     animate(from, target(), 1, 0, 650, () => { showHint(); setTimeout(() => { location.href = LIVE[i].href; }, 120); });
     return;
   }
-  animate(from, target(), 1, 0, 1000, () => { busy = false; showHint(); });
+  animate(from, target(), 1, 0, 1000, () => { busy = false; showHint(); if (LIVE[i].type === 'award') celebrate(); });
+}
+/* 시상 쪽지가 다 펴지면: 종이 조각 폭죽 → 한 박자 뒤 「특별」 도장 쾅 */
+const seal = document.getElementById('seal');
+function placeSeal(){
+  const to = target(), k = to.w / W, d = 84 * k;
+  seal.style.width = seal.style.height = d + 'px'; seal.style.fontSize = (26 * k) + 'px'; seal.style.borderWidth = Math.max(3, 4 * k) + 'px';
+  seal.style.left = (to.x + to.w - d - 26 * k) + 'px'; seal.style.top = (to.y + to.w * H / W - d - 30 * k) + 'px';
+}
+function pop(){ const to = target(); if (window.AWARD) AWARD.burst(to.x + to.w / 2, to.y + to.w * H / W * .4, 110); }
+function celebrate(){
+  pop(); placeSeal(); seal.classList.remove('hit'); seal.classList.add('on');
+  setTimeout(() => { seal.classList.add('hit'); if (!reduce) sheet.animate([{transform:'translateY(0)'},{transform:'translateY(4px) scale(.99)'},{transform:'translateY(0)'}], {duration:220}); }, 380);
 }
 function closeOrder(){
   if (busy || cur < 0) return;
-  busy = true; hint.classList.remove('on'); back.classList.remove('on'); veil.classList.remove('on'); document.body.classList.remove('open');
+  busy = true; hint.classList.remove('on'); back.classList.remove('on'); veil.classList.remove('on'); document.body.classList.remove('open'); seal.classList.remove('on', 'hit');
   const i = cur;
   animate(target(), ballBox(i), 0, 1, 700, () => {
     sheet.style.display = 'none'; papers[i].b.classList.remove('gone'); cur = -1; busy = false;
@@ -350,6 +373,7 @@ sheet.onclick = e => {
   const to = target();
   if (e.clientX < to.x || e.clientX > to.x + to.w || e.clientY < to.y || e.clientY > to.y + to.w * H / W) { closeOrder(); return; }
   const o = LIVE[cur];
+  if (o.type === 'award') { pop(); return; }   // 펴진 시상 종이를 또 누르면 폭죽만 한 번 더
   if (o.type === 'locked') { sheet.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}], {duration:320}); return; }
   if (o.type === 'video') { openVideo(o.href); return; }
   location.href = o.href;
@@ -357,11 +381,11 @@ sheet.onclick = e => {
 veil.onclick = closeOrder; back.onclick = closeOrder;
 // 접속했다가 뒤로 가기로 돌아오면 다시 구겨진 더미로
 addEventListener('pageshow', e => { if (e.persisted && cur >= 0) { sheet.style.display = 'none'; papers[cur].b.classList.remove('gone'); veil.classList.remove('on'); hint.classList.remove('on'); back.classList.remove('on'); document.body.classList.remove('open'); cur = -1; busy = false; } });
-addEventListener('resize', () => { drawBalls(); if (cur >= 0 && !busy){ sizeSheet(); drawSheet(target(), 0); showHint(); } });
+addEventListener('resize', () => { drawBalls(); if (cur >= 0 && !busy){ sizeSheet(); drawSheet(target(), 0); showHint(); if (seal.classList.contains('on')) placeSeal(); } });
 
 /* 글꼴이 다 내려온 뒤에 종이를 그린다(늦어도 1.5초 뒤엔 그린다) */
 /* 구글 글꼴은 글자별 조각으로 나뉘어 있어서, 종이에 쓰는 글자를 모두 알려 줘야 빠짐없이 받아진다(「밀」만 다른 글꼴로 나오던 문제) */
-const PAPER_TEXT = '본부 → 요원 · 1급 기밀' + LIVE.map(o => o.title + o.button + o.lines.join('')).join('');
+const PAPER_TEXT = '본부 → 요원 · 1급 기밀특별' + LIVE.map(o => o.title + (o.button || '') + o.lines.join('')).join('');
 let built = false;
 const build = () => { if (!built){ built = true; buildPile(); } };
 (document.fonts ? Promise.race([document.fonts.load('44px "Do Hyeon"', PAPER_TEXT).then(() => document.fonts.load('700 18px "Gothic A1"', PAPER_TEXT)), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(build, build);

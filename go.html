@@ -147,7 +147,7 @@ const ORDERS = [
     button:"영상 보기", type:"video",
     href:"https://d2ol7oe51mr4n9.cloudfront.net/user_3L0PVa2SvrCt0LjjzuaEuAargjS/3ef017e1-878e-4a59-8485-5ae3ebd818f4.mp4" },
   { stamp:"?", q:true, title:"특별요원 시상", type:"award",
-    lines:["회색 안개 작전,","끝까지 해냈다.","","12월 14일 월요일,","3층 Wee클래스로","상을 받으러 와라."] },
+    lines:["회색 안개 작전을","끝까지 해낸 요원에게","상을 드립니다.","","12월 14일 월요일,","3층 Wee클래스로","받으러 오세요."] },
 ];
 
 /* 종이 크기(종이 좌표 단위) */
@@ -330,7 +330,7 @@ function showHint(){
   const to = target(), bottom = to.y + to.w * H / W;
   hint.style.top = (bottom + 14) + 'px'; back.style.top = (bottom + 46) + 'px';
   const o = LIVE[cur];
-  hint.textContent = o.direct ? '접속 중…' : o.type === 'award' ? '작전 완료를 축하한다' : o.type === 'locked' ? '아직 제시되지 않은 메시지다' : o.type === 'video' ? '종이를 한 번 더 누르면 재생' : '종이를 한 번 더 누르면 접속';
+  hint.textContent = o.direct ? '접속 중…' : o.type === 'award' ? '작전 완료, 축하합니다' : o.type === 'locked' ? '아직 제시되지 않은 메시지다' : o.type === 'video' ? '종이를 한 번 더 누르면 재생' : '종이를 한 번 더 누르면 접속';
   if (o.direct) { hint.classList.add('on'); return; }
   hint.classList.add('on'); back.classList.add('on');
 }

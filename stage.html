@@ -1596,7 +1596,7 @@ function startCard(){ syncLevel(0); card(`<div class="hqtop"><div class="eyebrow
   ${teacher()?'<p class="note">선생님 모드: 모든 판이 열려 있어요. '+(location.hash==='#all'?'주소 끝의 #all을 지우면 꺼져요.':'「평범한 스파이」를 일곱 번 누르면 꺼져요.')+'</p>':''}
   <div class="row"><button class="go" id="s1">오늘의 작전 시작</button>${todayNo()>=0?'<button id="s2">다른 판 고르기</button>':''}</div>`);
   secret(); if(ov.querySelector('#fb')) on('fb',()=>{ SFX.tick(); fbCard('첫 화면'); });
-  if(ov.querySelector('#awq')) on('awq',()=>{ SFX.tick(); AWARD.open(); });
+  if(ov.querySelector('#awq')){ on('awq',()=>{ SFX.tick(); AWARD.open(); }); AWARD.attach(ov.querySelector('#awq'),{onTap:()=>SFX.tick()}); }   // 3D 판이 되면 그쪽이 맡고, 안 되면 2D 안내 창
   on('s1',()=>{ ac(); SFX.tick(); goFull(); if(lightsOut()) return sleepCard(); const t=todayNo();
     if(t<0){ goLevel(1); return hqCard(); }
     goLevel(2); stageNo=t; if(t===held){ held=-1; play(); } else briefing(); });   // 오늘 판으로 바로 들어가도 뒤로 가기는 본부를 거친다. 멈춰 둔 오늘 판은 그 자리에서 이어 한다

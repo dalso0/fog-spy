@@ -155,6 +155,8 @@ const W = 300, H = 400;
 /* 더미 속 위치: 왼쪽·위(%), 기울기 */
 const SPOTS2 = [ {x:2,y:2,r:-8}, {x:52,y:16,r:7} ];
 const SPOTS3 = [ {x:2,y:0,r:-9}, {x:52,y:10,r:8}, {x:27,y:50,r:-3} ];
+/* 시상 문구는 award.js의 TEXT 한 곳에서 고친다 */
+if (window.AWARD) for (const o of ORDERS) if (o.type === 'award'){ o.title = AWARD.TEXT.title; o.lines = AWARD.TEXT.paper; }
 const LIVE = ORDERS.filter(o => !o.off);
 const SPOTS = LIVE.length <= 2 ? SPOTS2 : SPOTS3;
 // 영상 딱지 그림: 컬러 이모지 대신 먹색 필름 한 칸(게임처럼 각진 점 그림)
@@ -270,6 +272,8 @@ function buildPile(){
     b.insertAdjacentHTML('beforeend', '<span class="hit"></span>');
     b.insertAdjacentHTML('beforeend', `<span class="stamp${o.red ? ' red' : ''}${o.q ? ' q' : ''}">${o.film ? FILM : ''}${esc(o.stamp)}</span>`);
     b.onclick = () => openOrder(i);
+    // 시상 쪽지는 3D 판(award.js)이 준비되면 그쪽이 맡는다. 안 되는 폰은 위의 2D 판 그대로
+    if (o.type === 'award' && window.AWARD && AWARD.attach) AWARD.attach(b, { busy: () => cur >= 0 });
     pile.appendChild(b);
     papers.push({ b, cv, tex: drawPaper(o), mesh: makeMesh(17 + i * 31) });
   });

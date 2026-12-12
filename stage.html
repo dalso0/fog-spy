@@ -65,6 +65,7 @@ body.thin #bb,body.thin #bj{opacity:.45}
   max-width:520px;width:100%;max-height:100%;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:11px}
 .card h1{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
 .card h2{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0}
+.awrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;margin-top:-14px}   /* 제목 옆 통통 튀는 시상 쪽지(award.js) */
 .ql{margin-left:-.3em}.qr{margin-right:-.3em}
 .card p{margin:0;font-size:14.5px;line-height:1.55;text-wrap:pretty}
 .card h2,.card p,.tel span{word-break:keep-all;overflow-wrap:anywhere}   /* 낱말 가운데서 줄이 바뀌지 않게 */
@@ -228,6 +229,7 @@ body.thin #bb,body.thin #bj{opacity:.45}
 <script src="stage-music.js?v=1120"></script>
 <script src="stage-wax.js?v=1127"></script>   <!-- ?v= 를 바꾸면 폰이 예전 파일을 붙들고 있지 않고 새로 받는다 -->
 <script src="stage-feel.js?v=1201"></script>
+<script src="award.js?v=1212"></script>   <!-- 작전 종료 뒤 특별요원 시상 안내(첫 화면의 통통 튀는 쪽지) -->
 <!-- 본부 서버(운영 시트)와 잇는 두 줄.
      (1) config.js: 본부 주소만 읽는다. 이 줄을 켜면 「오류·의견 보내기」(학생이 보내기를 누른 글만 나간다)와 색 방울 순위(판을 깰 때 요원 코드와 판별 최고 방울 수)가 켜진다. 2026.11.18 선생님이 서버를 배포한 뒤 켬. 끄려면 이 줄을 주석으로 감싼다 -->
 <script src="config.js"></script>
@@ -1581,19 +1583,20 @@ function draw(){ if(radio) radio.r=null;
 /* ---------- 화면 위 카드 ---------- */
 let last=performance.now(), acc=0;
 // 카드의 첫 버튼에 초점을 둔다. 본부에서는 멈춰 둔 판 버튼에 둬서, 컴퓨터에서 스페이스나 엔터를 누르면 그 판을 이어 한다
-function focusCard(){ const b=(held>=0&&ov.querySelector('[data-d="'+held+'"]:not(:disabled)'))||ov.querySelector('button:not(:disabled):not(.lnk):not(.dk)'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }
+function focusCard(){ const b=(held>=0&&ov.querySelector('[data-d="'+held+'"]:not(:disabled)'))||ov.querySelector('button:not(:disabled):not(.lnk):not(.dk):not(.awq)'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }
 // 본부·첫 화면이 아닌 카드(판 안 카드, 말랑이 상자, 감정 벽 등)가 떠 있으면 ⚙·🎒를 숨겨 카드 글자·버튼을 덮지 않게 한다. ☎은 늘 보인다
 function card(html){ ov.innerHTML='<div class="card">'+html+'</div>'; document.body.classList.toggle('oc',!ov.querySelector('.days,#s1,#z1')); ov.querySelectorAll('.card h1,.card h2').forEach(h=>{ if(/[「」]/.test(h.innerHTML)) h.innerHTML=h.innerHTML.replace(/「/g,'<span class="ql">「</span>').replace(/」/g,'<span class="qr">」</span>'); }); ov.hidden=false; paused=true; K.l=K.r=K.j=K.b=false; focusCard(); }
 function closeCard(){ document.body.classList.remove('oc'); ov.hidden=true; ov.innerHTML=''; paused=false; last=performance.now(); }
 function on(id,fn){ ov.querySelector('#'+id).onclick=fn; }
 const IOS_TAB=/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone;
-function startCard(){ syncLevel(0); card(`<div class="hqtop"><div class="eyebrow">평범한 스파이 · 요원 ${agent().code}</div>${fbShow()?'<button class="lnk" id="fb">오류·의견 보내기</button>':''}</div><h1>회색 안개 작전</h1>
+function startCard(){ syncLevel(0); card(`<div class="hqtop"><div class="eyebrow">평범한 스파이 · 요원 ${agent().code}</div>${fbShow()?'<button class="lnk" id="fb">오류·의견 보내기</button>':''}</div><div class="awrow"><h1>회색 안개 작전</h1>${window.AWARD?AWARD.ball('awq'):''}</div>
   <p>${nowWk()>=2?'안개가 학교 안까지 스며들었다. 숨을 고르며 본부 문까지 간다.':'안개 낀 등굣길을 지나 본부 문까지 간다.'}</p>
   <p class="note">폰을 가로로 들고 ◀ ▶와 점프·숨 버튼을 써요. 컴퓨터는 방향키, 스페이스(점프), X(숨).</p>
   ${IOS_TAB?'<p class="note">아이폰은 공유 버튼의 「홈 화면에 추가」로 넣고, 홈 화면에서 열면 화면이 꽉 차요.</p>':''}
   ${teacher()?'<p class="note">선생님 모드: 모든 판이 열려 있어요. '+(location.hash==='#all'?'주소 끝의 #all을 지우면 꺼져요.':'「평범한 스파이」를 일곱 번 누르면 꺼져요.')+'</p>':''}
   <div class="row"><button class="go" id="s1">오늘의 작전 시작</button>${todayNo()>=0?'<button id="s2">다른 판 고르기</button>':''}</div>`);
   secret(); if(ov.querySelector('#fb')) on('fb',()=>{ SFX.tick(); fbCard('첫 화면'); });
+  if(ov.querySelector('#awq')){ on('awq',()=>{ SFX.tick(); AWARD.open(); }); AWARD.attach(ov.querySelector('#awq'),{onTap:()=>SFX.tick()}); }   // 3D 판이 되면 그쪽이 맡고, 안 되면 2D 안내 창
   on('s1',()=>{ ac(); SFX.tick(); goFull(); if(lightsOut()) return sleepCard(); const t=todayNo();
     if(t<0){ goLevel(1); return hqCard(); }
     goLevel(2); stageNo=t; if(t===held){ held=-1; play(); } else briefing(); });   // 오늘 판으로 바로 들어가도 뒤로 가기는 본부를 거친다. 멈춰 둔 오늘 판은 그 자리에서 이어 한다
